@@ -72,8 +72,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(provider.reminders.first.isCompleted, isFalse);
 
-    // Switch back to Active tab
-    await tester.tap(find.text('Active (1)'));
+    // Switch back to Pending tab
+    await tester.tap(find.text('Pending (1)'));
     await tester.pumpAndSettle();
     expect(find.text('Pick up express parcel'), findsOneWidget);
 

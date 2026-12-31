@@ -5,14 +5,15 @@ import '../providers/reminder_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/remindme_theme.dart';
+import '../utils/date_formatter.dart';
 import '../widgets/empty_state_view.dart';
 import '../widgets/reminder_actions.dart';
 import '../widgets/reminder_card.dart';
 
-enum _StatusFilter { all, active, completed }
+enum _StatusFilter { all, pending, completed }
 
-/// Full reminder list screen with search, status & priority filters,
-/// live summary banner, and attractive reminder cards.
+/// Full reminder list screen with live search and combined filters for
+/// Completed, Pending, High Priority, Location, and Date.
 class MyRemindersScreen extends StatefulWidget {
   const MyRemindersScreen({
     super.key,
@@ -28,23 +29,85 @@ class MyRemindersScreen extends StatefulWidget {
 }
 
 class _MyRemindersScreenState extends State<MyRemindersScreen> {
-  _StatusFilter _statusFilter = _StatusFilter.active;
-  ReminderPriority? _priorityFilter;
+  final _searchController = TextEditingController();
+
+  _StatusFilter _statusFilter = _StatusFilter.all;
+  bool _highPriorityOnly = false;
+  String? _locationFilter;
+  DateTime? _dateFilter;
+
+  @override
+  void initState() {
+    super.initState();
+    _searchController.text = widget.reminderProvider.searchQuery;
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  bool get _hasActiveFilters =>
+      _searchController.text.trim().isNotEmpty ||
+      _statusFilter != _StatusFilter.all ||
+      _highPriorityOnly ||
+      _locationFilter != null ||
+      _dateFilter != null;
+
+  List<String> _availableLocations() {
+    final seen = <String, String>{};
+    for (final place in widget.reminderProvider.places) {
+      final key = place.name.trim().toLowerCase();
+      if (key.isNotEmpty) seen.putIfAbsent(key, () => place.name.trim());
+    }
+    for (final reminder in widget.reminderProvider.reminders) {
+      final name = reminder.placeName?.trim() ?? '';
+      final key = name.toLowerCase();
+      if (key.isNotEmpty) seen.putIfAbsent(key, () => name);
+    }
+    final list = seen.values.toList()
+      ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+    return list;
+  }
 
   List<Reminder> _filteredReminders() {
-    final query = widget.reminderProvider.searchQuery.trim().toLowerCase();
+    final query = _searchController.text.trim().toLowerCase();
+    final locationKey = _locationFilter?.trim().toLowerCase();
+    final dateFilter = _dateFilter;
+
     return widget.reminderProvider.reminders.where((r) {
+      // Status filter
       final matchesStatus = switch (_statusFilter) {
         _StatusFilter.all => true,
-        _StatusFilter.active => !r.isCompleted,
+        _StatusFilter.pending => !r.isCompleted,
         _StatusFilter.completed => r.isCompleted,
       };
       if (!matchesStatus) return false;
 
-      if (_priorityFilter != null && r.priority != _priorityFilter) {
+      // High priority filter
+      if (_highPriorityOnly && r.priority != ReminderPriority.high) {
         return false;
       }
 
+      // Location filter
+      if (locationKey != null && locationKey.isNotEmpty) {
+        final placeKey = r.placeName?.trim().toLowerCase() ?? '';
+        if (placeKey != locationKey) return false;
+      }
+
+      // Date filter (exact year-month-day match)
+      if (dateFilter != null) {
+        final scheduled = r.scheduledAt;
+        if (scheduled == null) return false;
+        if (scheduled.year != dateFilter.year ||
+            scheduled.month != dateFilter.month ||
+            scheduled.day != dateFilter.day) {
+          return false;
+        }
+      }
+
+      // Search query
       if (query.isEmpty) return true;
       return r.title.toLowerCase().contains(query) ||
           r.note.toLowerCase().contains(query) ||
@@ -52,12 +115,93 @@ class _MyRemindersScreenState extends State<MyRemindersScreen> {
     }).toList();
   }
 
+  Future<void> _pickDateFilter() async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _dateFilter ?? now,
+      firstDate: DateTime(now.year - 5),
+      lastDate: DateTime(now.year + 5),
+    );
+    if (picked != null && mounted) {
+      setState(() => _dateFilter = picked);
+    }
+  }
+
+  Future<void> _pickLocationFilter() async {
+    final locations = _availableLocations();
+    final selected = await showModalBottomSheet<String?>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.xl,
+                AppSpacing.xs,
+                AppSpacing.xl,
+                AppSpacing.sm,
+              ),
+              child: Text(
+                'Filter by location',
+                style: Theme.of(ctx).textTheme.titleLarge,
+              ),
+            ),
+            ListTile(
+              leading: const Icon(Icons.public_rounded),
+              title: const Text('All locations'),
+              trailing: _locationFilter == null
+                  ? const Icon(Icons.check_rounded)
+                  : null,
+              onTap: () => Navigator.of(ctx).pop(''),
+            ),
+            if (locations.isEmpty)
+              const Padding(
+                padding: EdgeInsets.all(AppSpacing.xl),
+                child: Text('No saved or tagged locations yet.'),
+              )
+            else
+              ...locations.map(
+                (loc) => ListTile(
+                  leading: const Icon(Icons.location_on_outlined),
+                  title: Text(loc),
+                  trailing: _locationFilter?.toLowerCase() == loc.toLowerCase()
+                      ? const Icon(Icons.check_rounded)
+                      : null,
+                  onTap: () => Navigator.of(ctx).pop(loc),
+                ),
+              ),
+            const SizedBox(height: AppSpacing.sm),
+          ],
+        ),
+      ),
+    );
+
+    if (selected != null && mounted) {
+      setState(() => _locationFilter = selected.isEmpty ? null : selected);
+    }
+  }
+
+  void _clearAllFilters() {
+    _searchController.clear();
+    widget.reminderProvider.setSearchQuery('');
+    setState(() {
+      _statusFilter = _StatusFilter.all;
+      _highPriorityOnly = false;
+      _locationFilter = null;
+      _dateFilter = null;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final items = _filteredReminders();
     final total = widget.reminderProvider.reminders.length;
-    final activeCount = widget.reminderProvider.activeReminders.length;
+    final pendingCount = widget.reminderProvider.activeReminders.length;
     final completedCount = widget.reminderProvider.completedReminders.length;
 
     return SafeArea(
@@ -82,7 +226,7 @@ class _MyRemindersScreenState extends State<MyRemindersScreen> {
                           Text('My Reminders', style: textTheme.headlineMedium),
                           const SizedBox(height: 2),
                           Text(
-                            '$activeCount pending • $completedCount completed • $total total',
+                            '$pendingCount pending • $completedCount completed • $total total',
                             style: textTheme.bodySmall,
                           ),
                         ],
@@ -113,10 +257,25 @@ class _MyRemindersScreenState extends State<MyRemindersScreen> {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 TextField(
-                  onChanged: widget.reminderProvider.setSearchQuery,
-                  decoration: const InputDecoration(
+                  controller: _searchController,
+                  onChanged: (value) {
+                    widget.reminderProvider.setSearchQuery(value);
+                    setState(() {});
+                  },
+                  decoration: InputDecoration(
                     hintText: 'Search reminders or places...',
-                    prefixIcon: Icon(Icons.search_rounded),
+                    prefixIcon: const Icon(Icons.search_rounded),
+                    suffixIcon: _searchController.text.isNotEmpty
+                        ? IconButton(
+                            onPressed: () {
+                              _searchController.clear();
+                              widget.reminderProvider.setSearchQuery('');
+                              setState(() {});
+                            },
+                            icon: const Icon(Icons.close_rounded),
+                            tooltip: 'Clear search',
+                          )
+                        : null,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.md),
@@ -125,17 +284,17 @@ class _MyRemindersScreenState extends State<MyRemindersScreen> {
                   child: Row(
                     children: [
                       ChoiceChip(
-                        label: Text('All ($total)'),
+                        label: const Text('All'),
                         selected: _statusFilter == _StatusFilter.all,
                         onSelected: (_) =>
                             setState(() => _statusFilter = _StatusFilter.all),
                       ),
                       const SizedBox(width: AppSpacing.sm),
                       ChoiceChip(
-                        label: Text('Active ($activeCount)'),
-                        selected: _statusFilter == _StatusFilter.active,
+                        label: Text('Pending ($pendingCount)'),
+                        selected: _statusFilter == _StatusFilter.pending,
                         onSelected: (_) => setState(
-                          () => _statusFilter = _StatusFilter.active,
+                          () => _statusFilter = _StatusFilter.pending,
                         ),
                       ),
                       const SizedBox(width: AppSpacing.sm),
@@ -146,25 +305,65 @@ class _MyRemindersScreenState extends State<MyRemindersScreen> {
                           () => _statusFilter = _StatusFilter.completed,
                         ),
                       ),
-                      const SizedBox(width: AppSpacing.md),
-                      ...ReminderPriority.values.map((priority) {
-                        final selected = _priorityFilter == priority;
-                        final label = priority.name[0].toUpperCase() +
-                            priority.name.substring(1);
-                        return Padding(
-                          padding: const EdgeInsets.only(right: AppSpacing.sm),
-                          child: FilterChip(
-                            label: Text(label),
-                            selected: selected,
-                            onSelected: (value) => setState(
-                              () => _priorityFilter = value ? priority : null,
-                            ),
-                          ),
-                        );
-                      }),
+                      const SizedBox(width: AppSpacing.sm),
+                      FilterChip(
+                        avatar: const Icon(
+                          Icons.flag_rounded,
+                          size: 16,
+                          color: AppColors.priorityHigh,
+                        ),
+                        label: const Text('High Priority'),
+                        selected: _highPriorityOnly,
+                        onSelected: (value) =>
+                            setState(() => _highPriorityOnly = value),
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      InputChip(
+                        avatar: const Icon(Icons.location_on_outlined, size: 16),
+                        label: Text(_locationFilter ?? 'Location'),
+                        selected: _locationFilter != null,
+                        onPressed: _pickLocationFilter,
+                        onDeleted: _locationFilter != null
+                            ? () => setState(() => _locationFilter = null)
+                            : null,
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      InputChip(
+                        avatar: const Icon(
+                          Icons.calendar_today_outlined,
+                          size: 15,
+                        ),
+                        label: Text(
+                          _dateFilter != null
+                              ? DateFormatter.formatShortDate(_dateFilter!)
+                              : 'Date',
+                        ),
+                        selected: _dateFilter != null,
+                        onPressed: _pickDateFilter,
+                        onDeleted: _dateFilter != null
+                            ? () => setState(() => _dateFilter = null)
+                            : null,
+                      ),
                     ],
                   ),
                 ),
+                if (_hasActiveFilters) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Showing ${items.length} of $total reminder${total == 1 ? '' : 's'}',
+                        style: textTheme.bodySmall,
+                      ),
+                      TextButton.icon(
+                        onPressed: _clearAllFilters,
+                        icon: const Icon(Icons.filter_alt_off_outlined, size: 16),
+                        label: const Text('Clear filters'),
+                      ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),
@@ -175,22 +374,26 @@ class _MyRemindersScreenState extends State<MyRemindersScreen> {
                     child: Container(
                       decoration: RemindMeTheme.cardDecoration(context),
                       child: EmptyStateView(
-                        icon: _statusFilter == _StatusFilter.completed
-                            ? Icons.history_outlined
+                        icon: _hasActiveFilters
+                            ? Icons.search_off_rounded
                             : Icons.notifications_none_outlined,
-                        title: _statusFilter == _StatusFilter.completed
-                            ? 'No completed reminders yet'
-                            : 'No reminders found',
-                        subtitle: _statusFilter == _StatusFilter.completed
-                            ? 'Mark a reminder done to see it listed here.'
+                        title: _hasActiveFilters
+                            ? 'No matching reminders'
+                            : 'No reminders yet',
+                        subtitle: _hasActiveFilters
+                            ? 'Try adjusting or clearing your active filters.'
                             : 'Tap Add to create a new location or time reminder.',
-                        action: _statusFilter != _StatusFilter.completed
-                            ? FilledButton.icon(
+                        action: _hasActiveFilters
+                            ? OutlinedButton.icon(
+                                onPressed: _clearAllFilters,
+                                icon: const Icon(Icons.filter_alt_off_outlined),
+                                label: const Text('Clear filters'),
+                              )
+                            : FilledButton.icon(
                                 onPressed: widget.onQuickAdd,
                                 icon: const Icon(Icons.add_rounded),
                                 label: const Text('Add reminder'),
-                              )
-                            : null,
+                              ),
                       ),
                     ),
                   )
