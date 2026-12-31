@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [5075e50] - 2026-12-31 12:29:50 IST
+
+- **Progression**: `b6edecb` --> `b80de11` --> `5075e50`
+- **Old Commit Hash**: `b6edecb`
+- **New Commit Hash**: `5075e50`
+- **Timestamp (IST)**: `2026-12-31 12:29:50 IST`
+- **Commit Message**: `feat(permissions): add Android location permission handling and rationale UI`
+
+### Progression Summary
+Added `ACCESS_FINE_LOCATION` and `ACCESS_COARSE_LOCATION` declarations to `android/app/src/main/AndroidManifest.xml`.
+Created `LocationPermissionService` (with safe offline fallback and clear messages for granted, denied, permanently denied, GPS off, and unsupported states) and `LocationPermissionProvider`.
+Added `LocationPermissionCard` (rationale dialog, Allow location, Open app settings), wired it into `MapRemindersScreen` and `RemindMeThereApp`, added `location_permission_test.dart`, and verified `flutter analyze` (0 issues) and `flutter test` (18/18 passed).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__11-11-12.log` exists (3,471 bytes, last updated 2026-12-31 11:59:58 IST) and remains untracked.
+Because the location permission service and UI were generated from chat prompts, raw keylog contents were not parsed or committed.
+
+---
+
 ## [b6edecb] - 2026-12-31 12:24:45 IST
 
 - **Progression**: `9ec0b56` --> `3d84aae` --> `b6edecb`
