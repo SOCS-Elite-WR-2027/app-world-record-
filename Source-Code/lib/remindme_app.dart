@@ -7,6 +7,7 @@ import 'screens/login_screen.dart';
 import 'screens/map_reminders_screen.dart';
 import 'screens/my_reminders_screen.dart';
 import 'screens/profile_screen.dart';
+import 'screens/register_screen.dart';
 import 'screens/remindme_dashboard_screen.dart';
 import 'screens/shared_reminders_screen.dart';
 import 'screens/splash_screen.dart';
@@ -59,16 +60,46 @@ class _RemindMeThereAppState extends State<RemindMeThereApp> {
     );
   }
 
+  void _enterShell(BuildContext context) {
+    Navigator.of(context).pushReplacement(
+      PageRouteBuilder<void>(
+        transitionDuration: const Duration(milliseconds: 520),
+        pageBuilder: (context, animation, secondaryAnimation) => _buildShell(),
+        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+          final curved = CurvedAnimation(
+            parent: animation,
+            curve: Curves.easeOutCubic,
+          );
+          return FadeTransition(
+            opacity: curved,
+            child: SlideTransition(
+              position: Tween<Offset>(
+                begin: const Offset(0, 0.04),
+                end: Offset.zero,
+              ).animate(curved),
+              child: child,
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   Widget _buildLogin(BuildContext context) {
     return LoginScreen(
-      onAuthenticated: () {
-        Navigator.of(context).pushReplacement(
+      onAuthenticated: () => _enterShell(context),
+      onOpenRegister: () {
+        Navigator.of(context).push(
           PageRouteBuilder<void>(
-            transitionDuration: const Duration(milliseconds: 520),
-            pageBuilder: (context, animation, secondaryAnimation) =>
-                _buildShell(),
-            transitionsBuilder:
-                (context, animation, secondaryAnimation, child) {
+            transitionDuration: const Duration(milliseconds: 420),
+            pageBuilder: (ctx, animation, secondaryAnimation) => RegisterScreen(
+              onRegistered: () {
+                Navigator.of(ctx).popUntil((route) => route.isFirst);
+                _enterShell(ctx);
+              },
+              onBackToLogin: () => Navigator.of(ctx).pop(),
+            ),
+            transitionsBuilder: (ctx, animation, secondaryAnimation, child) {
               final curved = CurvedAnimation(
                 parent: animation,
                 curve: Curves.easeOutCubic,
@@ -77,7 +108,7 @@ class _RemindMeThereAppState extends State<RemindMeThereApp> {
                 opacity: curved,
                 child: SlideTransition(
                   position: Tween<Offset>(
-                    begin: const Offset(0, 0.04),
+                    begin: const Offset(0.06, 0),
                     end: Offset.zero,
                   ).animate(curved),
                   child: child,

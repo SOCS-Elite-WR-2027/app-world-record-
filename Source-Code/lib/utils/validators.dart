@@ -22,6 +22,17 @@ abstract final class Validators {
     return null;
   }
 
+  static String? fullName(String? value, {int minLength = 2}) {
+    final trimmed = value?.trim() ?? '';
+    if (trimmed.isEmpty) {
+      return 'Full name is required';
+    }
+    if (trimmed.length < minLength) {
+      return 'Full name must be at least $minLength characters';
+    }
+    return null;
+  }
+
   static String? password(String? value, {int minLength = 6}) {
     final raw = value ?? '';
     if (raw.isEmpty) {
@@ -29,6 +40,17 @@ abstract final class Validators {
     }
     if (raw.length < minLength) {
       return 'Password must be at least $minLength characters';
+    }
+    return null;
+  }
+
+  static String? confirmPassword(String? value, String password) {
+    final raw = value ?? '';
+    if (raw.isEmpty) {
+      return 'Please confirm your password';
+    }
+    if (raw != password) {
+      return 'Passwords do not match';
     }
     return null;
   }
