@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/reminder.dart';
+import '../models/reminder_category.dart';
 import '../providers/reminder_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
@@ -33,6 +34,7 @@ class _MyRemindersScreenState extends State<MyRemindersScreen> {
 
   _StatusFilter _statusFilter = _StatusFilter.all;
   bool _highPriorityOnly = false;
+  ReminderCategory? _categoryFilter;
   String? _locationFilter;
   DateTime? _dateFilter;
 
@@ -52,6 +54,7 @@ class _MyRemindersScreenState extends State<MyRemindersScreen> {
       _searchController.text.trim().isNotEmpty ||
       _statusFilter != _StatusFilter.all ||
       _highPriorityOnly ||
+      _categoryFilter != null ||
       _locationFilter != null ||
       _dateFilter != null;
 
@@ -87,6 +90,11 @@ class _MyRemindersScreenState extends State<MyRemindersScreen> {
 
       // High priority filter
       if (_highPriorityOnly && r.priority != ReminderPriority.high) {
+        return false;
+      }
+
+      // Category filter
+      if (_categoryFilter != null && r.category != _categoryFilter) {
         return false;
       }
 
@@ -185,12 +193,67 @@ class _MyRemindersScreenState extends State<MyRemindersScreen> {
     }
   }
 
+  Future<void> _pickCategoryFilter() async {
+    final selected = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.xl,
+                AppSpacing.xs,
+                AppSpacing.xl,
+                AppSpacing.sm,
+              ),
+              child: Text(
+                'Filter by category',
+                style: Theme.of(ctx).textTheme.titleLarge,
+              ),
+            ),
+            ListTile(
+              leading: const Icon(Icons.apps_rounded),
+              title: const Text('All categories'),
+              trailing: _categoryFilter == null
+                  ? const Icon(Icons.check_rounded)
+                  : null,
+              onTap: () => Navigator.of(ctx).pop(''),
+            ),
+            ...ReminderCategory.values.map(
+              (cat) => ListTile(
+                leading: Icon(cat.icon, color: cat.color),
+                title: Text(cat.label),
+                trailing: _categoryFilter == cat
+                    ? const Icon(Icons.check_rounded)
+                    : null,
+                onTap: () => Navigator.of(ctx).pop(cat.name),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+          ],
+        ),
+      ),
+    );
+
+    if (selected != null && mounted) {
+      setState(() {
+        _categoryFilter = selected.isEmpty
+            ? null
+            : ReminderCategory.values.firstWhere((c) => c.name == selected);
+      });
+    }
+  }
+
   void _clearAllFilters() {
     _searchController.clear();
     widget.reminderProvider.setSearchQuery('');
     setState(() {
       _statusFilter = _StatusFilter.all;
       _highPriorityOnly = false;
+      _categoryFilter = null;
       _locationFilter = null;
       _dateFilter = null;
     });
@@ -316,6 +379,20 @@ class _MyRemindersScreenState extends State<MyRemindersScreen> {
                         selected: _highPriorityOnly,
                         onSelected: (value) =>
                             setState(() => _highPriorityOnly = value),
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      InputChip(
+                        avatar: Icon(
+                          _categoryFilter?.icon ?? Icons.category_outlined,
+                          size: 16,
+                          color: _categoryFilter?.color,
+                        ),
+                        label: Text(_categoryFilter?.label ?? 'Category'),
+                        selected: _categoryFilter != null,
+                        onPressed: _pickCategoryFilter,
+                        onDeleted: _categoryFilter != null
+                            ? () => setState(() => _categoryFilter = null)
+                            : null,
                       ),
                       const SizedBox(width: AppSpacing.sm),
                       InputChip(

@@ -11,6 +11,7 @@ import '../widgets/empty_state_view.dart';
 import '../widgets/reminder_actions.dart';
 import '../widgets/reminder_card.dart';
 import '../widgets/section_header.dart';
+import 'analytics_screen.dart';
 
 /// Responsive overview dashboard for RemindMeThere featuring greeting,
 /// current date, location status, reminder statistics, quick actions,
@@ -72,6 +73,18 @@ class RemindMeDashboardScreen extends StatelessWidget {
             greeting: '${_greeting(now)}, ${_displayFirstName()}',
             dateLabel: dateLabel,
             onQuickAdd: onQuickAdd,
+            onOpenAnalytics: () {
+              Navigator.of(context).push(
+                PageRouteBuilder<void>(
+                  transitionDuration: const Duration(milliseconds: 320),
+                  pageBuilder: (ctx, animation, secondaryAnimation) =>
+                      AnalyticsScreen(reminderProvider: reminderProvider),
+                  transitionsBuilder:
+                      (ctx, animation, secondaryAnimation, child) =>
+                          FadeTransition(opacity: animation, child: child),
+                ),
+              );
+            },
           );
 
           final heroCard = _HeroStatusCard(
@@ -163,11 +176,13 @@ class _DashboardHeader extends StatelessWidget {
     required this.greeting,
     required this.dateLabel,
     required this.onQuickAdd,
+    required this.onOpenAnalytics,
   });
 
   final String greeting;
   final String dateLabel;
   final VoidCallback onQuickAdd;
+  final VoidCallback onOpenAnalytics;
 
   @override
   Widget build(BuildContext context) {
@@ -201,7 +216,22 @@ class _DashboardHeader extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(width: AppSpacing.md),
+        const SizedBox(width: AppSpacing.sm),
+        Container(
+          decoration: RemindMeTheme.cardDecoration(
+            context,
+            radius: AppSpacing.radiusMd,
+          ),
+          child: IconButton(
+            onPressed: onOpenAnalytics,
+            icon: const Icon(
+              Icons.bar_chart_rounded,
+              color: AppColors.secondaryPurple,
+            ),
+            tooltip: 'View analytics',
+          ),
+        ),
+        const SizedBox(width: AppSpacing.sm),
         Container(
           decoration: BoxDecoration(
             gradient: AppColors.primaryGradient,

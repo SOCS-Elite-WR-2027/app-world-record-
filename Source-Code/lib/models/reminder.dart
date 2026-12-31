@@ -1,3 +1,5 @@
+import 'reminder_category.dart';
+
 /// Priority levels for a RemindMeThere reminder.
 enum ReminderPriority { low, medium, high }
 
@@ -17,6 +19,7 @@ class Reminder {
     this.placeName,
     this.radiusMeters = 200,
     this.geofenceTrigger = GeofenceTrigger.none,
+    this.category = ReminderCategory.personal,
     this.scheduledAt,
     this.priority = ReminderPriority.medium,
     this.repeatRule = RepeatRule.none,
@@ -33,6 +36,7 @@ class Reminder {
   final String? placeName;
   final int radiusMeters;
   final GeofenceTrigger geofenceTrigger;
+  final ReminderCategory category;
   final DateTime? scheduledAt;
   final ReminderPriority priority;
   final RepeatRule repeatRule;
@@ -49,6 +53,7 @@ class Reminder {
     String? placeName,
     int? radiusMeters,
     GeofenceTrigger? geofenceTrigger,
+    ReminderCategory? category,
     DateTime? scheduledAt,
     ReminderPriority? priority,
     RepeatRule? repeatRule,
@@ -65,6 +70,7 @@ class Reminder {
       placeName: placeName ?? this.placeName,
       radiusMeters: radiusMeters ?? this.radiusMeters,
       geofenceTrigger: geofenceTrigger ?? this.geofenceTrigger,
+      category: category ?? this.category,
       scheduledAt: scheduledAt ?? this.scheduledAt,
       priority: priority ?? this.priority,
       repeatRule: repeatRule ?? this.repeatRule,
@@ -83,6 +89,7 @@ class Reminder {
         'placeName': placeName,
         'radiusMeters': radiusMeters,
         'geofenceTrigger': geofenceTrigger.name,
+        'category': category.name,
         'scheduledAt': scheduledAt?.toIso8601String(),
         'priority': priority.name,
         'repeatRule': repeatRule.name,
@@ -103,6 +110,10 @@ class Reminder {
       geofenceTrigger: GeofenceTrigger.values.firstWhere(
         (e) => e.name == json['geofenceTrigger'],
         orElse: () => GeofenceTrigger.none,
+      ),
+      category: ReminderCategory.values.firstWhere(
+        (e) => e.name == json['category'],
+        orElse: () => ReminderCategory.personal,
       ),
       scheduledAt: json['scheduledAt'] != null
           ? DateTime.tryParse(json['scheduledAt'] as String)

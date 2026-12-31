@@ -93,6 +93,8 @@ class ReminderProvider extends ChangeNotifier {
       placeId: current.placeId,
       placeName: current.placeName,
       radiusMeters: current.radiusMeters,
+      geofenceTrigger: current.geofenceTrigger,
+      category: current.category,
       scheduledAt: current.scheduledAt,
       priority: current.priority,
       repeatRule: current.repeatRule,

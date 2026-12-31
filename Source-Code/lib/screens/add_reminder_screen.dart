@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/reminder.dart';
+import '../models/reminder_category.dart';
 import '../providers/reminder_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
@@ -43,6 +44,7 @@ class _AddReminderScreenState extends State<AddReminderScreen> {
   String? _selectedPlaceId;
   int _selectedRadius = AppConstants.defaultRadiusMeters;
   GeofenceTrigger _selectedTrigger = GeofenceTrigger.none;
+  ReminderCategory _selectedCategory = ReminderCategory.personal;
   ReminderPriority _selectedPriority = ReminderPriority.medium;
 
   bool _dateError = false;
@@ -62,6 +64,7 @@ class _AddReminderScreenState extends State<AddReminderScreen> {
       _selectedPlaceId = existing.placeId;
       _selectedRadius = existing.radiusMeters;
       _selectedTrigger = existing.geofenceTrigger;
+      _selectedCategory = existing.category;
       _selectedPriority = existing.priority;
       if (existing.scheduledAt != null) {
         _selectedDate = existing.scheduledAt;
@@ -169,6 +172,7 @@ class _AddReminderScreenState extends State<AddReminderScreen> {
       placeName: placeName.isEmpty ? null : placeName,
       radiusMeters: _selectedRadius,
       geofenceTrigger: _selectedTrigger,
+      category: _selectedCategory,
       scheduledAt: scheduledAt,
       priority: _selectedPriority,
       repeatRule: existing?.repeatRule ?? RepeatRule.none,
@@ -499,6 +503,33 @@ class _AddReminderScreenState extends State<AddReminderScreen> {
                           }).toList(),
                         ),
                       ],
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.xxl),
+
+                  // Category selection card
+                  const SectionHeader(title: 'Category'),
+                  const SizedBox(height: AppSpacing.sm),
+                  Container(
+                    padding: AppSpacing.cardPadding,
+                    decoration: RemindMeTheme.cardDecoration(context),
+                    child: Wrap(
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.sm,
+                      children: ReminderCategory.values.map((category) {
+                        final isSelected = _selectedCategory == category;
+                        return ChoiceChip(
+                          avatar: Icon(
+                            category.icon,
+                            size: 16,
+                            color: category.color,
+                          ),
+                          label: Text(category.label),
+                          selected: isSelected,
+                          onSelected: (_) =>
+                              setState(() => _selectedCategory = category),
+                        );
+                      }).toList(),
                     ),
                   ),
                   const SizedBox(height: AppSpacing.xxl),

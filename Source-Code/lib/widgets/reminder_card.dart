@@ -5,6 +5,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/remindme_theme.dart';
 import '../utils/date_formatter.dart';
+import 'category_badge.dart';
 import 'priority_chip.dart';
 
 /// Attractive reminder card displaying title, description, location, date,
@@ -150,11 +151,12 @@ class ReminderCard extends StatelessWidget {
                         ),
                         const SizedBox(height: AppSpacing.md),
 
-                        // Status, Priority, and Geofence Trigger badges
+                        // Category, Status, Priority, and Geofence Trigger badges
                         Wrap(
                           spacing: AppSpacing.sm,
                           runSpacing: AppSpacing.xs,
                           children: [
+                            CategoryBadge(category: reminder.category),
                             _StatusBadge(isCompleted: isDone),
                             PriorityChip(priority: reminder.priority),
                             if (reminder.geofenceTrigger !=

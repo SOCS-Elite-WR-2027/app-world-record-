@@ -108,6 +108,8 @@ void main() {
     await tester.pumpAndSettle();
 
     // Filter by Location sheet
+    await tester.ensureVisible(find.text('Location'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Location'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Office'));
