@@ -8,6 +8,7 @@ import '../theme/app_spacing.dart';
 import '../theme/remindme_theme.dart';
 import '../utils/date_formatter.dart';
 import '../widgets/empty_state_view.dart';
+import '../widgets/reminder_actions.dart';
 import '../widgets/reminder_card.dart';
 import '../widgets/section_header.dart';
 
@@ -552,7 +553,18 @@ class _UpcomingSection extends StatelessWidget {
                   reminder: reminder,
                   onToggleComplete: () =>
                       reminderProvider.toggleComplete(reminder.id),
-                  onDelete: () => reminderProvider.deleteReminder(reminder.id),
+                  onRestore: () =>
+                      reminderProvider.restoreReminder(reminder.id),
+                  onEdit: () => openEditReminderScreen(
+                    context,
+                    reminderProvider,
+                    reminder,
+                  ),
+                  onDelete: () => confirmAndDeleteReminder(
+                    context,
+                    reminderProvider,
+                    reminder,
+                  ),
                 ),
               ),
       ],

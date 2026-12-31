@@ -6,6 +6,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/remindme_theme.dart';
 import '../widgets/empty_state_view.dart';
+import '../widgets/reminder_actions.dart';
 import '../widgets/reminder_card.dart';
 
 enum _StatusFilter { all, active, completed }
@@ -207,8 +208,18 @@ class _MyRemindersScreenState extends State<MyRemindersScreen> {
                         reminder: reminder,
                         onToggleComplete: () =>
                             widget.reminderProvider.toggleComplete(reminder.id),
-                        onDelete: () =>
-                            widget.reminderProvider.deleteReminder(reminder.id),
+                        onRestore: () => widget.reminderProvider
+                            .restoreReminder(reminder.id),
+                        onEdit: () => openEditReminderScreen(
+                          context,
+                          widget.reminderProvider,
+                          reminder,
+                        ),
+                        onDelete: () => confirmAndDeleteReminder(
+                          context,
+                          widget.reminderProvider,
+                          reminder,
+                        ),
                       );
                     },
                   ),

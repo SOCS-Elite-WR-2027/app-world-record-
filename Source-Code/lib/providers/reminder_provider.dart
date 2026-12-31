@@ -71,21 +71,59 @@ class ReminderProvider extends ChangeNotifier {
     await _notifications.scheduleReminder(reminder);
   }
 
+  Future<void> updateReminder(Reminder updated) async {
+    final index = _reminders.indexWhere((r) => r.id == updated.id);
+    if (index == -1) return;
+
+    _reminders[index] = updated;
+    notifyListeners();
+    await _storage.saveReminders(_reminders);
+    await _notifications.scheduleReminder(updated);
+  }
+
+  Future<void> restoreReminder(String id) async {
+    final index = _reminders.indexWhere((r) => r.id == id);
+    if (index == -1) return;
+
+    final current = _reminders[index];
+    final restored = Reminder(
+      id: current.id,
+      title: current.title,
+      note: current.note,
+      placeId: current.placeId,
+      placeName: current.placeName,
+      radiusMeters: current.radiusMeters,
+      scheduledAt: current.scheduledAt,
+      priority: current.priority,
+      repeatRule: current.repeatRule,
+      isCompleted: false,
+      isSnoozed: false,
+      createdAt: current.createdAt,
+      completedAt: null,
+    );
+    _reminders[index] = restored;
+    notifyListeners();
+    await _storage.saveReminders(_reminders);
+    await _notifications.scheduleReminder(restored);
+  }
+
   Future<void> toggleComplete(String id) async {
     final index = _reminders.indexWhere((r) => r.id == id);
     if (index == -1) return;
 
     final current = _reminders[index];
-    final nextCompleted = !current.isCompleted;
+    if (current.isCompleted) {
+      await restoreReminder(id);
+      return;
+    }
+
     _reminders[index] = current.copyWith(
-      isCompleted: nextCompleted,
-      completedAt: nextCompleted ? DateTime.now() : null,
+      isCompleted: true,
+      completedAt: DateTime.now(),
     );
     notifyListeners();
     await _storage.saveReminders(_reminders);
-    if (nextCompleted) {
-      await _notifications.cancelReminder(id);
-    }
+    await _notifications.cancelReminder(id);
   }
 
   Future<void> deleteReminder(String id) async {

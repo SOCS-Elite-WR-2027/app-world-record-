@@ -17,11 +17,13 @@ class AddReminderScreen extends StatefulWidget {
   const AddReminderScreen({
     super.key,
     required this.reminderProvider,
+    this.existingReminder,
     this.initialDate,
     this.initialTime,
   });
 
   final ReminderProvider reminderProvider;
+  final Reminder? existingReminder;
   final DateTime? initialDate;
   final TimeOfDay? initialTime;
 
@@ -45,11 +47,27 @@ class _AddReminderScreenState extends State<AddReminderScreen> {
   bool _timeError = false;
   bool _isSaving = false;
 
+  bool get _isEditing => widget.existingReminder != null;
+
   @override
   void initState() {
     super.initState();
-    _selectedDate = widget.initialDate;
-    _selectedTime = widget.initialTime;
+    final existing = widget.existingReminder;
+    if (existing != null) {
+      _titleController.text = existing.title;
+      _descriptionController.text = existing.note;
+      _customLocationController.text = existing.placeName ?? '';
+      _selectedPlaceId = existing.placeId;
+      _selectedRadius = existing.radiusMeters;
+      _selectedPriority = existing.priority;
+      if (existing.scheduledAt != null) {
+        _selectedDate = existing.scheduledAt;
+        _selectedTime = TimeOfDay.fromDateTime(existing.scheduledAt!);
+      }
+    } else {
+      _selectedDate = widget.initialDate;
+      _selectedTime = widget.initialTime;
+    }
   }
 
   @override
@@ -126,8 +144,9 @@ class _AddReminderScreenState extends State<AddReminderScreen> {
       }
     }
 
+    final existing = widget.existingReminder;
     final reminder = Reminder(
-      id: DateTime.now().microsecondsSinceEpoch.toString(),
+      id: existing?.id ?? DateTime.now().microsecondsSinceEpoch.toString(),
       title: _titleController.text.trim(),
       note: _descriptionController.text.trim(),
       placeId: _selectedPlaceId,
@@ -135,15 +154,29 @@ class _AddReminderScreenState extends State<AddReminderScreen> {
       radiusMeters: _selectedRadius,
       scheduledAt: scheduledAt,
       priority: _selectedPriority,
-      createdAt: DateTime.now(),
+      repeatRule: existing?.repeatRule ?? RepeatRule.none,
+      isCompleted: existing?.isCompleted ?? false,
+      isSnoozed: existing?.isSnoozed ?? false,
+      createdAt: existing?.createdAt ?? DateTime.now(),
+      completedAt: existing?.completedAt,
     );
 
-    await widget.reminderProvider.addReminder(reminder);
+    if (_isEditing) {
+      await widget.reminderProvider.updateReminder(reminder);
+    } else {
+      await widget.reminderProvider.addReminder(reminder);
+    }
     if (!mounted) return;
 
     setState(() => _isSaving = false);
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Reminder "${reminder.title}" saved')),
+      SnackBar(
+        content: Text(
+          _isEditing
+              ? 'Reminder "${reminder.title}" updated'
+              : 'Reminder "${reminder.title}" saved',
+        ),
+      ),
     );
     Navigator.of(context).pop(reminder);
   }
@@ -155,7 +188,9 @@ class _AddReminderScreenState extends State<AddReminderScreen> {
     final savedPlaces = widget.reminderProvider.places;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Add Reminder')),
+      appBar: AppBar(
+        title: Text(_isEditing ? 'Edit Reminder' : 'Add Reminder'),
+      ),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -410,7 +445,9 @@ class _AddReminderScreenState extends State<AddReminderScreen> {
                               ),
                             )
                           : const Icon(Icons.check_circle_outline_rounded),
-                      label: const Text('Save reminder'),
+                      label: Text(
+                        _isEditing ? 'Update reminder' : 'Save reminder',
+                      ),
                     ),
                   ),
                 ],

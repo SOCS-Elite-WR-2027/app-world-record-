@@ -15,12 +15,16 @@ class ReminderCard extends StatelessWidget {
     required this.reminder,
     required this.onToggleComplete,
     this.onTap,
+    this.onEdit,
+    this.onRestore,
     this.onDelete,
   });
 
   final Reminder reminder;
   final VoidCallback onToggleComplete;
   final VoidCallback? onTap;
+  final VoidCallback? onEdit;
+  final VoidCallback? onRestore;
   final VoidCallback? onDelete;
 
   Color _priorityAccent() => switch (reminder.priority) {
@@ -109,12 +113,35 @@ class ReminderCard extends StatelessWidget {
                                 ],
                               ),
                             ),
+                            if (isDone && onRestore != null)
+                              IconButton(
+                                onPressed: onRestore,
+                                icon: Icon(
+                                  Icons.restore_rounded,
+                                  size: 20,
+                                  color: colors.primary,
+                                ),
+                                tooltip: 'Restore reminder',
+                                visualDensity: VisualDensity.compact,
+                              ),
+                            if (onEdit != null)
+                              IconButton(
+                                onPressed: onEdit,
+                                icon: Icon(
+                                  Icons.edit_outlined,
+                                  size: 20,
+                                  color: colors.onSurfaceVariant,
+                                ),
+                                tooltip: 'Edit reminder',
+                                visualDensity: VisualDensity.compact,
+                              ),
                             if (onDelete != null)
                               IconButton(
                                 onPressed: onDelete,
-                                icon: const Icon(
+                                icon: Icon(
                                   Icons.delete_outline_rounded,
                                   size: 20,
+                                  color: colors.error,
                                 ),
                                 tooltip: 'Delete reminder',
                                 visualDensity: VisualDensity.compact,
