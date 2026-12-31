@@ -12,6 +12,7 @@ import '../widgets/reminder_actions.dart';
 import '../widgets/reminder_card.dart';
 import '../widgets/section_header.dart';
 import 'analytics_screen.dart';
+import 'calendar_screen.dart';
 
 /// Responsive overview dashboard for RemindMeThere featuring greeting,
 /// current date, location status, reminder statistics, quick actions,
@@ -73,6 +74,18 @@ class RemindMeDashboardScreen extends StatelessWidget {
             greeting: '${_greeting(now)}, ${_displayFirstName()}',
             dateLabel: dateLabel,
             onQuickAdd: onQuickAdd,
+            onOpenCalendar: () {
+              Navigator.of(context).push(
+                PageRouteBuilder<void>(
+                  transitionDuration: const Duration(milliseconds: 320),
+                  pageBuilder: (ctx, animation, secondaryAnimation) =>
+                      CalendarScreen(reminderProvider: reminderProvider),
+                  transitionsBuilder:
+                      (ctx, animation, secondaryAnimation, child) =>
+                          FadeTransition(opacity: animation, child: child),
+                ),
+              );
+            },
             onOpenAnalytics: () {
               Navigator.of(context).push(
                 PageRouteBuilder<void>(
@@ -176,12 +189,14 @@ class _DashboardHeader extends StatelessWidget {
     required this.greeting,
     required this.dateLabel,
     required this.onQuickAdd,
+    required this.onOpenCalendar,
     required this.onOpenAnalytics,
   });
 
   final String greeting;
   final String dateLabel;
   final VoidCallback onQuickAdd;
+  final VoidCallback onOpenCalendar;
   final VoidCallback onOpenAnalytics;
 
   @override
@@ -214,6 +229,21 @@ class _DashboardHeader extends StatelessWidget {
                 ],
               ),
             ],
+          ),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        Container(
+          decoration: RemindMeTheme.cardDecoration(
+            context,
+            radius: AppSpacing.radiusMd,
+          ),
+          child: IconButton(
+            onPressed: onOpenCalendar,
+            icon: const Icon(
+              Icons.calendar_month_rounded,
+              color: AppColors.primaryBlue,
+            ),
+            tooltip: 'Open calendar',
           ),
         ),
         const SizedBox(width: AppSpacing.sm),
