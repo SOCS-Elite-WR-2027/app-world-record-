@@ -5,6 +5,7 @@ import 'providers/location_permission_provider.dart';
 import 'providers/location_provider.dart';
 import 'providers/notification_provider.dart';
 import 'providers/reminder_provider.dart';
+import 'providers/shared_reminder_provider.dart';
 import 'providers/theme_provider.dart';
 import 'screens/add_reminder_screen.dart';
 import 'screens/forgot_password_screen.dart';
@@ -45,6 +46,7 @@ class _RemindMeThereAppState extends State<RemindMeThereApp> {
   late final LocationProvider _locationProvider;
   late final NotificationProvider _notificationProvider;
   late final ReminderProvider _reminderProvider;
+  late final SharedReminderProvider _sharedReminderProvider;
   late final ThemeProvider _themeProvider;
 
   @override
@@ -55,11 +57,13 @@ class _RemindMeThereAppState extends State<RemindMeThereApp> {
     _locationProvider = LocationProvider();
     _notificationProvider = NotificationProvider();
     _reminderProvider = widget.reminderProvider ?? ReminderProvider();
+    _sharedReminderProvider = SharedReminderProvider();
     _themeProvider = widget.themeProvider ?? ThemeProvider();
     _authProvider.restoreSession();
     _locationPermissionProvider.checkPermission();
     _notificationProvider.initialize();
     _reminderProvider.loadAll();
+    _sharedReminderProvider.loadAll();
     _themeProvider.load();
   }
 
@@ -70,6 +74,7 @@ class _RemindMeThereAppState extends State<RemindMeThereApp> {
     _locationProvider.dispose();
     _notificationProvider.dispose();
     if (widget.reminderProvider == null) _reminderProvider.dispose();
+    _sharedReminderProvider.dispose();
     if (widget.themeProvider == null) _themeProvider.dispose();
     super.dispose();
   }
@@ -81,6 +86,7 @@ class _RemindMeThereAppState extends State<RemindMeThereApp> {
       locationProvider: _locationProvider,
       notificationProvider: _notificationProvider,
       reminderProvider: _reminderProvider,
+      sharedReminderProvider: _sharedReminderProvider,
       themeProvider: _themeProvider,
       onSignOut: () async {
         await _authProvider.signOut();
@@ -199,6 +205,7 @@ class _RemindMeThereAppState extends State<RemindMeThereApp> {
         _locationProvider,
         _notificationProvider,
         _reminderProvider,
+        _sharedReminderProvider,
         _themeProvider,
       ]),
       builder: (context, _) {
@@ -229,6 +236,7 @@ class RemindMeShell extends StatefulWidget {
     this.locationPermissionProvider,
     this.locationProvider,
     this.notificationProvider,
+    this.sharedReminderProvider,
     this.onSignOut,
   });
 
@@ -237,6 +245,7 @@ class RemindMeShell extends StatefulWidget {
   final LocationProvider? locationProvider;
   final NotificationProvider? notificationProvider;
   final ReminderProvider reminderProvider;
+  final SharedReminderProvider? sharedReminderProvider;
   final ThemeProvider themeProvider;
   final VoidCallback? onSignOut;
 
@@ -327,8 +336,10 @@ class _RemindMeShellState extends State<RemindMeShell> {
           notificationProvider: widget.notificationProvider,
         );
       case 3:
-        return const SharedRemindersScreen(
-          key: ValueKey('tab_shared'),
+        return SharedRemindersScreen(
+          key: const ValueKey('tab_shared'),
+          sharedProvider: widget.sharedReminderProvider,
+          authProvider: widget.authProvider,
         );
       default:
         return ProfileScreen(
