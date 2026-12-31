@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [e0fb286] - 2026-12-31 12:00:50 IST
+
+- **Progression**: `861e9bd` --> `3ce19bc` --> `e0fb286`
+- **Old Commit Hash**: `861e9bd`
+- **New Commit Hash**: `e0fb286`
+- **Timestamp (IST)**: `2026-12-31 12:00:50 IST`
+- **Commit Message**: `feat(auth): upgrade login page with validation, remember me, and forgot password`
+
+### Progression Summary
+Added `Validators.email` and `Validators.password` regex and minimum-length rules in `validators.dart`.
+Upgraded `login_screen.dart` with gradient backdrop, persisted Remember me checkbox (`SharedPreferences`), `_ForgotPasswordDialog` with email validation and SnackBar feedback, show/hide password toggle, and loading Login button.
+Updated `splash_login_test.dart` to verify validation errors, Forgot password dialog lifecycle, Remember me, and Login transition; verified `flutter analyze` (0 issues) and `flutter test` (3/3 passed).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__11-11-12.log` exists (3,471 bytes, last updated 2026-12-31 11:59:58 IST) and remains untracked.
+Because the login page updates were generated from chat prompts, raw keylog contents were not parsed or committed.
+
+---
+
 ## [861e9bd] - 2026-12-31 11:55:45 IST
 
 - **Progression**: `7abf713` --> `0d0d3e8` --> `861e9bd`
