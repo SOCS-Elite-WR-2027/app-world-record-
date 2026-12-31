@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [2b2e5d6] - 2026-12-31 12:04:20 IST
+
+- **Progression**: `e0fb286` --> `777990c` --> `2b2e5d6`
+- **Old Commit Hash**: `e0fb286`
+- **New Commit Hash**: `2b2e5d6`
+- **Timestamp (IST)**: `2026-12-31 12:04:20 IST`
+- **Commit Message**: `feat(auth): add registration page with password validation and login link`
+
+### Progression Summary
+Added `Validators.fullName` and `Validators.confirmPassword` in `validators.dart` with clear validation error messages.
+Created `register_screen.dart` with Full name, Email, Password, Confirm password fields, show/hide toggles, gradient Create account button, and Login link.
+Wired Login <-> Register navigation in `login_screen.dart` and `remindme_app.dart`, added `register_screen_test.dart`, and verified `flutter analyze` (0 issues) and `flutter test` (4/4 passed).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__11-11-12.log` exists (3,471 bytes, last updated 2026-12-31 11:59:58 IST) and remains untracked.
+Because the registration screen and tests were generated from chat prompts, raw keylog contents were not parsed or committed.
+
+---
+
 ## [e0fb286] - 2026-12-31 12:00:50 IST
 
 - **Progression**: `861e9bd` --> `3ce19bc` --> `e0fb286`
