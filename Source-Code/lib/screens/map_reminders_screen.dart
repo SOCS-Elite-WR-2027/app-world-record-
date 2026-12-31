@@ -4,16 +4,18 @@ import '../models/saved_place.dart';
 import '../providers/location_permission_provider.dart';
 import '../providers/location_provider.dart';
 import '../providers/reminder_provider.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/remindme_theme.dart';
+import '../utils/constants.dart';
 import '../widgets/current_location_card.dart';
 import '../widgets/empty_state_view.dart';
 import '../widgets/location_permission_card.dart';
+import '../widgets/reminder_map_picker.dart';
 import '../widgets/section_header.dart';
 
-/// Map & saved places section for location-tagged reminders.
-class MapRemindersScreen extends StatelessWidget {
+/// Map & saved places section featuring interactive tap-to-place reminder
+/// markers, current location display, permission controls, and saved places CRUD.
+class MapRemindersScreen extends StatefulWidget {
   const MapRemindersScreen({
     super.key,
     required this.reminderProvider,
@@ -25,14 +27,28 @@ class MapRemindersScreen extends StatelessWidget {
   final LocationPermissionProvider? locationPermissionProvider;
   final LocationProvider? locationProvider;
 
-  void _showAddPlaceDialog(BuildContext context) {
+  @override
+  State<MapRemindersScreen> createState() => _MapRemindersScreenState();
+}
+
+class _MapRemindersScreenState extends State<MapRemindersScreen> {
+  int _selectedRadius = AppConstants.defaultRadiusMeters;
+
+  void _showAddPlaceDialog(
+    BuildContext context, {
+    SelectedMapPoint? pinnedPoint,
+  }) {
     final nameController = TextEditingController();
-    final addressController = TextEditingController();
+    final addressController = TextEditingController(
+      text: pinnedPoint != null ? 'Pinned (${pinnedPoint.formatted})' : '',
+    );
 
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Add saved place'),
+        title: Text(
+          pinnedPoint != null ? 'Save pinned location' : 'Add saved place',
+        ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -62,11 +78,14 @@ class MapRemindersScreen extends StatelessWidget {
             onPressed: () {
               final name = nameController.text.trim();
               if (name.isEmpty) return;
-              reminderProvider.addPlace(
+              widget.reminderProvider.addPlace(
                 SavedPlace(
                   id: DateTime.now().microsecondsSinceEpoch.toString(),
                   name: name,
                   address: addressController.text.trim(),
+                  defaultRadiusMeters: _selectedRadius,
+                  latitude: pinnedPoint?.latitude,
+                  longitude: pinnedPoint?.longitude,
                 ),
               );
               Navigator.of(ctx).pop();
@@ -82,7 +101,7 @@ class MapRemindersScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final colors = Theme.of(context).colorScheme;
-    final places = reminderProvider.places;
+    final places = widget.reminderProvider.places;
 
     return SafeArea(
       child: ListView(
@@ -97,7 +116,7 @@ class MapRemindersScreen extends StatelessWidget {
                     Text('Map & Places', style: textTheme.headlineMedium),
                     const SizedBox(height: AppSpacing.xs),
                     Text(
-                      'Manage geofence zones and saved locations',
+                      'Tap the map to drop a reminder location pin',
                       style: textTheme.bodyMedium,
                     ),
                   ],
@@ -112,84 +131,53 @@ class MapRemindersScreen extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xl),
 
-          if (locationPermissionProvider != null) ...[
-            LocationPermissionCard(provider: locationPermissionProvider!),
-            const SizedBox(height: AppSpacing.lg),
-          ],
+          // Interactive Map Marker Picker
+          ReminderMapPicker(
+            currentLocation: widget.locationProvider?.currentLocation,
+            radiusMeters: _selectedRadius,
+            onSaveMarkedPlace: (point) =>
+                _showAddPlaceDialog(context, pinnedPoint: point),
+          ),
+          const SizedBox(height: AppSpacing.md),
 
-          if (locationProvider != null &&
-              locationPermissionProvider != null) ...[
-            CurrentLocationCard(
-              locationProvider: locationProvider!,
-              permissionProvider: locationPermissionProvider!,
-            ),
-            const SizedBox(height: AppSpacing.xl),
-          ],
-
-          // Offline map preview canvas
-          Container(
-            height: 200,
-            decoration: RemindMeTheme.heroDecoration(context),
-            child: Stack(
+          // Geofence radius selector chips
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
               children: [
-                Center(
-                  child: Container(
-                    width: 120,
-                    height: 120,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: AppColors.pureWhite.withValues(alpha: 0.16),
-                      border: Border.all(
-                        color: AppColors.pureWhite.withValues(alpha: 0.45),
-                        width: 2,
-                      ),
-                    ),
-                    child: const Center(
-                      child: Icon(
-                        Icons.location_on,
-                        size: 42,
-                        color: AppColors.pureWhite,
-                      ),
-                    ),
-                  ),
-                ),
-                Positioned(
-                  left: AppSpacing.lg,
-                  right: AppSpacing.lg,
-                  bottom: AppSpacing.lg,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.md,
-                      vertical: AppSpacing.sm,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.pureWhite.withValues(alpha: 0.18),
-                      borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.layers_outlined,
-                          size: 18,
-                          color: AppColors.pureWhite,
-                        ),
-                        const SizedBox(width: AppSpacing.sm),
-                        Expanded(
-                          child: Text(
-                            'Offline map preview • ${places.length} saved zone${places.length == 1 ? '' : 's'}',
-                            style: textTheme.labelMedium?.copyWith(
-                              color: AppColors.pureWhite,
-                            ),
-                          ),
-                        ),
-                      ],
+                Text('Radius:', style: textTheme.labelMedium),
+                const SizedBox(width: AppSpacing.sm),
+                ...AppConstants.radiusPresetsMeters.map(
+                  (radius) => Padding(
+                    padding: const EdgeInsets.only(right: AppSpacing.sm),
+                    child: ChoiceChip(
+                      label: Text('${radius}m'),
+                      selected: _selectedRadius == radius,
+                      onSelected: (_) =>
+                          setState(() => _selectedRadius = radius),
                     ),
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.xxl),
+          const SizedBox(height: AppSpacing.xl),
+
+          if (widget.locationPermissionProvider != null) ...[
+            LocationPermissionCard(
+              provider: widget.locationPermissionProvider!,
+            ),
+            const SizedBox(height: AppSpacing.lg),
+          ],
+
+          if (widget.locationProvider != null &&
+              widget.locationPermissionProvider != null) ...[
+            CurrentLocationCard(
+              locationProvider: widget.locationProvider!,
+              permissionProvider: widget.locationPermissionProvider!,
+            ),
+            const SizedBox(height: AppSpacing.xl),
+          ],
 
           SectionHeader(title: 'Saved Places (${places.length})'),
           const SizedBox(height: AppSpacing.sm),
@@ -201,7 +189,7 @@ class MapRemindersScreen extends StatelessWidget {
                 icon: Icons.place_outlined,
                 title: 'No saved places yet',
                 subtitle:
-                    'Add Home, Work, or your favorite store to tag reminders.',
+                    'Tap the map pin button or Add to save Home, Work, or a store.',
                 action: FilledButton.icon(
                   onPressed: () => _showAddPlaceDialog(context),
                   icon: const Icon(Icons.add_location_alt_outlined),
@@ -243,7 +231,8 @@ class MapRemindersScreen extends StatelessWidget {
                       style: textTheme.bodySmall,
                     ),
                     trailing: IconButton(
-                      onPressed: () => reminderProvider.deletePlace(place.id),
+                      onPressed: () =>
+                          widget.reminderProvider.deletePlace(place.id),
                       icon: const Icon(Icons.delete_outline),
                       tooltip: 'Delete place',
                     ),
