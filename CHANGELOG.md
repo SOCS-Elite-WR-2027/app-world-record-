@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [8684106] - 2026-12-31 12:40:15 IST
+
+- **Progression**: `d7f9f85` --> `4f2da74` --> `8684106`
+- **Old Commit Hash**: `d7f9f85`
+- **New Commit Hash**: `8684106`
+- **Timestamp (IST)**: `2026-12-31 12:40:15 IST`
+- **Commit Message**: `feat(map): add interactive map marker picker and Google Maps API placeholder`
+
+### Progression Summary
+Added a commented `com.google.android.geo.API_KEY` placeholder in `android/app/src/main/AndroidManifest.xml` (no secret committed).
+Created `ReminderMapPicker` with a stylized light/dark map canvas, user current location dot, tap-to-place reminder marker with adjustable geofence ring, snap-to-current button, and Save pin flow.
+Wired `ReminderMapPicker` and radius selector chips into `MapRemindersScreen`, added `reminder_map_picker_test.dart`, and verified `flutter analyze` (0 issues) and `flutter test` (22/22 passed).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__11-11-12.log` exists (3,471 bytes, last updated 2026-12-31 11:59:58 IST) and remains untracked.
+Because the map picker and tests were generated from chat prompts, raw keylog contents were not parsed or committed.
+
+---
+
 ## [d7f9f85] - 2026-12-31 12:35:30 IST
 
 - **Progression**: `5075e50` --> `9486c64` --> `d7f9f85`
