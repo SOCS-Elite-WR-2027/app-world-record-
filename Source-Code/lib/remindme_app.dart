@@ -3,26 +3,30 @@ import 'package:material_ui/material_ui.dart';
 import 'models/reminder.dart';
 import 'providers/reminder_provider.dart';
 import 'providers/theme_provider.dart';
+import 'screens/login_screen.dart';
 import 'screens/map_reminders_screen.dart';
 import 'screens/my_reminders_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/remindme_dashboard_screen.dart';
 import 'screens/shared_reminders_screen.dart';
+import 'screens/splash_screen.dart';
 import 'theme/app_spacing.dart';
 import 'theme/remindme_theme.dart';
 import 'utils/constants.dart';
 import 'widgets/remindme_bottom_nav.dart';
 
-/// Root widget for RemindMeThere featuring 5-tab navigation and smooth transitions.
+/// Root widget for RemindMeThere featuring animated Splash -> Login -> 5-tab shell.
 class RemindMeThereApp extends StatefulWidget {
   const RemindMeThereApp({
     super.key,
     this.reminderProvider,
     this.themeProvider,
+    this.showSplash = true,
   });
 
   final ReminderProvider? reminderProvider;
   final ThemeProvider? themeProvider;
+  final bool showSplash;
 
   @override
   State<RemindMeThereApp> createState() => _RemindMeThereAppState();
@@ -31,6 +35,97 @@ class RemindMeThereApp extends StatefulWidget {
 class _RemindMeThereAppState extends State<RemindMeThereApp> {
   late final ReminderProvider _reminderProvider;
   late final ThemeProvider _themeProvider;
+
+  @override
+  void initState() {
+    super.initState();
+    _reminderProvider = widget.reminderProvider ?? ReminderProvider();
+    _themeProvider = widget.themeProvider ?? ThemeProvider();
+    _reminderProvider.loadAll();
+    _themeProvider.load();
+  }
+
+  @override
+  void dispose() {
+    if (widget.reminderProvider == null) _reminderProvider.dispose();
+    if (widget.themeProvider == null) _themeProvider.dispose();
+    super.dispose();
+  }
+
+  Widget _buildShell() {
+    return RemindMeShell(
+      reminderProvider: _reminderProvider,
+      themeProvider: _themeProvider,
+    );
+  }
+
+  Widget _buildLogin(BuildContext context) {
+    return LoginScreen(
+      onAuthenticated: () {
+        Navigator.of(context).pushReplacement(
+          PageRouteBuilder<void>(
+            transitionDuration: const Duration(milliseconds: 520),
+            pageBuilder: (context, animation, secondaryAnimation) =>
+                _buildShell(),
+            transitionsBuilder:
+                (context, animation, secondaryAnimation, child) {
+              final curved = CurvedAnimation(
+                parent: animation,
+                curve: Curves.easeOutCubic,
+              );
+              return FadeTransition(
+                opacity: curved,
+                child: SlideTransition(
+                  position: Tween<Offset>(
+                    begin: const Offset(0, 0.04),
+                    end: Offset.zero,
+                  ).animate(curved),
+                  child: child,
+                ),
+              );
+            },
+          ),
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: Listenable.merge([_reminderProvider, _themeProvider]),
+      builder: (context, _) {
+        return MaterialApp(
+          title: AppConstants.appName,
+          debugShowCheckedModeBanner: false,
+          theme: RemindMeTheme.light,
+          darkTheme: RemindMeTheme.dark,
+          themeMode: _themeProvider.themeMode,
+          home: widget.showSplash
+              ? SplashScreen(nextScreenBuilder: _buildLogin)
+              : _buildShell(),
+        );
+      },
+    );
+  }
+}
+
+/// Main 5-tab application shell with animated bottom navigation.
+class RemindMeShell extends StatefulWidget {
+  const RemindMeShell({
+    super.key,
+    required this.reminderProvider,
+    required this.themeProvider,
+  });
+
+  final ReminderProvider reminderProvider;
+  final ThemeProvider themeProvider;
+
+  @override
+  State<RemindMeShell> createState() => _RemindMeShellState();
+}
+
+class _RemindMeShellState extends State<RemindMeShell> {
   int _selectedIndex = 0;
 
   static const _navItems = <NavDestinationItem>[
@@ -60,22 +155,6 @@ class _RemindMeThereAppState extends State<RemindMeThereApp> {
       selectedIcon: Icons.person_rounded,
     ),
   ];
-
-  @override
-  void initState() {
-    super.initState();
-    _reminderProvider = widget.reminderProvider ?? ReminderProvider();
-    _themeProvider = widget.themeProvider ?? ThemeProvider();
-    _reminderProvider.loadAll();
-    _themeProvider.load();
-  }
-
-  @override
-  void dispose() {
-    if (widget.reminderProvider == null) _reminderProvider.dispose();
-    if (widget.themeProvider == null) _themeProvider.dispose();
-    super.dispose();
-  }
 
   void _openQuickAddSheet(BuildContext sheetContext) {
     final titleController = TextEditingController();
@@ -155,7 +234,7 @@ class _RemindMeThereAppState extends State<RemindMeThereApp> {
                       final title = titleController.text.trim();
                       if (title.isEmpty) return;
                       final placeText = placeController.text.trim();
-                      _reminderProvider.addReminder(
+                      widget.reminderProvider.addReminder(
                         Reminder(
                           id: DateTime.now().microsecondsSinceEpoch.toString(),
                           title: title,
@@ -184,20 +263,20 @@ class _RemindMeThereAppState extends State<RemindMeThereApp> {
       case 0:
         return RemindMeDashboardScreen(
           key: const ValueKey('tab_dashboard'),
-          reminderProvider: _reminderProvider,
+          reminderProvider: widget.reminderProvider,
           onNavigateTab: (index) => setState(() => _selectedIndex = index),
           onQuickAdd: () => _openQuickAddSheet(scaffoldContext),
         );
       case 1:
         return MyRemindersScreen(
           key: const ValueKey('tab_reminders'),
-          reminderProvider: _reminderProvider,
+          reminderProvider: widget.reminderProvider,
           onQuickAdd: () => _openQuickAddSheet(scaffoldContext),
         );
       case 2:
         return MapRemindersScreen(
           key: const ValueKey('tab_map'),
-          reminderProvider: _reminderProvider,
+          reminderProvider: widget.reminderProvider,
         );
       case 3:
         return const SharedRemindersScreen(
@@ -206,54 +285,40 @@ class _RemindMeThereAppState extends State<RemindMeThereApp> {
       default:
         return ProfileScreen(
           key: const ValueKey('tab_profile'),
-          reminderProvider: _reminderProvider,
-          themeProvider: _themeProvider,
+          reminderProvider: widget.reminderProvider,
+          themeProvider: widget.themeProvider,
         );
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: Listenable.merge([_reminderProvider, _themeProvider]),
-      builder: (context, _) {
-        return MaterialApp(
-          title: AppConstants.appName,
-          debugShowCheckedModeBanner: false,
-          theme: RemindMeTheme.light,
-          darkTheme: RemindMeTheme.dark,
-          themeMode: _themeProvider.themeMode,
-          home: Builder(
-            builder: (scaffoldContext) => Scaffold(
-              body: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 280),
-                switchInCurve: Curves.easeOutCubic,
-                switchOutCurve: Curves.easeInCubic,
-                transitionBuilder: (child, animation) {
-                  final offsetAnimation = Tween<Offset>(
-                    begin: const Offset(0, 0.03),
-                    end: Offset.zero,
-                  ).animate(animation);
-                  return FadeTransition(
-                    opacity: animation,
-                    child: SlideTransition(
-                      position: offsetAnimation,
-                      child: child,
-                    ),
-                  );
-                },
-                child: _buildActiveScreen(scaffoldContext),
-              ),
-              bottomNavigationBar: RemindMeBottomNav(
-                selectedIndex: _selectedIndex,
-                onDestinationSelected: (index) =>
-                    setState(() => _selectedIndex = index),
-                items: _navItems,
-              ),
+    return Scaffold(
+      body: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 280),
+        switchInCurve: Curves.easeOutCubic,
+        switchOutCurve: Curves.easeInCubic,
+        transitionBuilder: (child, animation) {
+          final offsetAnimation = Tween<Offset>(
+            begin: const Offset(0, 0.03),
+            end: Offset.zero,
+          ).animate(animation);
+          return FadeTransition(
+            opacity: animation,
+            child: SlideTransition(
+              position: offsetAnimation,
+              child: child,
             ),
-          ),
-        );
-      },
+          );
+        },
+        child: _buildActiveScreen(context),
+      ),
+      bottomNavigationBar: RemindMeBottomNav(
+        selectedIndex: _selectedIndex,
+        onDestinationSelected: (index) =>
+            setState(() => _selectedIndex = index),
+        items: _navItems,
+      ),
     );
   }
 }

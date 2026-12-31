@@ -10,7 +10,7 @@ void main() {
 
   testWidgets('RemindMeThere navigates smoothly across all 5 tabs',
       (tester) async {
-    await tester.pumpWidget(const RemindMeThereApp());
+    await tester.pumpWidget(const RemindMeThereApp(showSplash: false));
     await tester.pumpAndSettle();
 
     expect(find.text('RemindMeThere'), findsOneWidget);
