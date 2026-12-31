@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [d52cea5] - 2026-12-31 13:32:10 IST
+
+- **Progression**: `e7d619d` --> `d7cd328` --> `d52cea5`
+- **Old Commit Hash**: `e7d619d`
+- **New Commit Hash**: `d52cea5`
+- **Timestamp (IST)**: `2026-12-31 13:32:10 IST`
+- **Commit Message**: `chore(release): prepare RemindMeThere Android release config and polish UI`
+
+### Progression Summary
+Updated Android `applicationId` and `namespace` to `com.example.remindmethere`, added matching `MainActivity.kt`, updated app label/web titles to `RemindMeThere`, and verified `POST_NOTIFICATIONS`, `ACCESS_FINE_LOCATION`, and `ACCESS_COARSE_LOCATION` permissions.
+Included hardened offline local storage (`ReminderStorageService` v2 with safe migration and JSON backup) and UI polish pass (`AppLoadingView`, `AppErrorBanner`, `AnimatedEntrance`, SnackBar feedback, and notification tap routing).
+Verified `flutter analyze` (0 issues), built release APK (`build\app\outputs\flutter-apk\app-release.apk`, 52,948,287 bytes / 50.5 MB), and copied to `apk/remindmethere-1.0.0.apk` (binary not committed).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__11-11-12.log` exists (3,471 bytes, last updated 2026-12-31 11:59:58 IST) and remains untracked.
+Because the release preparation, storage hardening, and UI polish were generated from chat prompts, raw keylog contents were not parsed or committed.
+
+---
+
 ## [e7d619d] - 2026-12-31 13:14:20 IST
 
 - **Progression**: `280bece` --> `6f1a33f` --> `e7d619d`
