@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [035f720] - 2026-12-31 12:14:20 IST
+
+- **Progression**: `7bff2f7` --> `003a6ff` --> `035f720`
+- **Old Commit Hash**: `7bff2f7`
+- **New Commit Hash**: `035f720`
+- **Timestamp (IST)**: `2026-12-31 12:14:20 IST`
+- **Commit Message**: `feat(ui): add forgot password, upgraded profile, and responsive dashboard`
+
+### Progression Summary
+Added dedicated `forgot_password_screen.dart` with email validation, reset flow, inline error banner, success state card, and Demo Auth Mode notice.
+Upgraded `profile_screen.dart` with hero avatar picker card, name, email, live stats, theme selection, persisted notification preferences, account settings, and logout confirmation.
+Rebuilt `remindme_dashboard_screen.dart` with dynamic greeting, current date, offline location status pill, 4-card stats grid, quick actions row, and responsive 2-column layout; added widget tests (`flutter analyze`: 0 issues, `flutter test`: 11/11 passed).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__11-11-12.log` exists (3,471 bytes, last updated 2026-12-31 11:59:58 IST) and remains untracked.
+Because these screens and tests were generated from chat prompts, raw keylog contents were not parsed or committed.
+
+---
+
 ## [7bff2f7] - 2026-12-31 12:07:30 IST
 
 - **Progression**: `2b2e5d6` --> `5e7f725` --> `7bff2f7`
