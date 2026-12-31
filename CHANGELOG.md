@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [861e9bd] - 2026-12-31 11:55:45 IST
+
+- **Progression**: `7abf713` --> `0d0d3e8` --> `861e9bd`
+- **Old Commit Hash**: `7abf713`
+- **New Commit Hash**: `861e9bd`
+- **Timestamp (IST)**: `2026-12-31 11:55:45 IST`
+- **Commit Message**: `feat(onboarding): add animated splash screen and login flow`
+
+### Progression Summary
+Added `splash_screen.dart` with pulsing radar rings, a composite location pin + notification bell logo, app name, tagline, tap-to-skip support, and a smooth fade/scale transition.
+Added `login_screen.dart` with email/password validation, password toggle, gradient Sign in button, and offline guest access.
+Wired `SplashScreen -> LoginScreen -> RemindMeShell` in `remindme_app.dart`, fixed a narrow-screen overflow on `LoginScreen`, and verified `flutter analyze` (0 issues) and `flutter test` (3/3 passed).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__11-11-12.log` exists (2,889 bytes, last updated 2026-12-31 11:55:37 IST) and remains untracked.
+Because the splash and login screens were generated from chat prompts, raw keylog contents were not parsed or committed.
+
+---
+
 ## [7abf713] - 2026-12-31 11:51:05 IST
 
 - **Progression**: `04c4a87` --> `c5bae6e` --> `7abf713`
