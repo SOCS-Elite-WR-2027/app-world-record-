@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [8f00227] - 2026-12-31 13:01:45 IST
+
+- **Progression**: `c08c3c5` --> `6ec2c41` --> `8f00227`
+- **Old Commit Hash**: `c08c3c5`
+- **New Commit Hash**: `8f00227`
+- **Timestamp (IST)**: `2026-12-31 13:01:45 IST`
+- **Commit Message**: `feat(shared): add shared reminders interface with ownership, status, and invites`
+
+### Progression Summary
+Added `SharedReminder` model (`pending`, `accepted`, `completed`, `declined`, invite codes, ownership flag), Firebase-ready `SharedReminderService` contract with local demo `SharedPreferences` implementation, and `SharedReminderProvider`.
+Rebuilt `SharedRemindersScreen` with a Demo Sharing notice, Invite bottom sheet, copyable shareable invitation dialog (`Clipboard.setData`), ownership badges (`Owner: You` / `Shared by ...`), status pills, and Accept/Mark done/Reopen actions.
+Wired `SharedReminderProvider` into `RemindMeThereApp`, added `shared_reminders_screen_test.dart`, and verified `flutter analyze` (0 issues) and `flutter test` (29/29 passed).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__11-11-12.log` exists (3,471 bytes, last updated 2026-12-31 11:59:58 IST) and remains untracked.
+Because the shared reminders interface and tests were generated from chat prompts, raw keylog contents were not parsed or committed.
+
+---
+
 ## [c08c3c5] - 2026-12-31 12:57:05 IST
 
 - **Progression**: `000c4d3` --> `436dbf7` --> `c08c3c5`
