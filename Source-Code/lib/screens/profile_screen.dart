@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../providers/auth_provider.dart';
 import '../providers/reminder_provider.dart';
 import '../providers/theme_provider.dart';
 import '../theme/app_colors.dart';
@@ -13,10 +14,14 @@ class ProfileScreen extends StatelessWidget {
     super.key,
     required this.reminderProvider,
     required this.themeProvider,
+    this.authProvider,
+    this.onSignOut,
   });
 
   final ReminderProvider reminderProvider;
   final ThemeProvider themeProvider;
+  final AuthProvider? authProvider;
+  final VoidCallback? onSignOut;
 
   @override
   Widget build(BuildContext context) {
@@ -60,8 +65,16 @@ class ProfileScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('RemindMeThere User', style: textTheme.titleLarge),
+                      Text(
+                        authProvider?.user?.fullName ?? 'RemindMeThere User',
+                        style: textTheme.titleLarge,
+                      ),
                       const SizedBox(height: 2),
+                      if (authProvider?.user?.email.isNotEmpty ?? false)
+                        Text(
+                          authProvider!.user!.email,
+                          style: textTheme.bodySmall,
+                        ),
                       Text(
                         '${reminderProvider.activeReminders.length} active • ${reminderProvider.places.length} saved places',
                         style: textTheme.bodySmall,
@@ -72,6 +85,38 @@ class ProfileScreen extends StatelessWidget {
               ],
             ),
           ),
+          if (authProvider?.isDemoMode ?? false) ...[
+            const SizedBox(height: AppSpacing.md),
+            Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.sm,
+              ),
+              decoration: BoxDecoration(
+                color: colors.secondaryContainer,
+                borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.info_outline_rounded,
+                    size: 18,
+                    color: colors.onSecondaryContainer,
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Text(
+                      'Demo Authentication Mode • No real passwords stored',
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colors.onSecondaryContainer,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: AppSpacing.xxl),
 
           const SectionHeader(title: 'Appearance'),
@@ -166,6 +211,17 @@ class ProfileScreen extends StatelessWidget {
                       }
                     },
                   ),
+                  if (onSignOut != null) ...[
+                    const Divider(),
+                    ListTile(
+                      leading: Icon(
+                        Icons.logout_rounded,
+                        color: colors.primary,
+                      ),
+                      title: const Text('Sign out'),
+                      onTap: onSignOut,
+                    ),
+                  ],
                 ],
               ),
             ),

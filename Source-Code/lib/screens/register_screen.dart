@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../providers/auth_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/remindme_theme.dart';
@@ -8,16 +9,19 @@ import '../utils/constants.dart';
 import '../utils/validators.dart';
 
 /// Registration screen for RemindMeThere with full name, email, password,
-/// confirm password validation, error messages, and a link back to Login.
+/// confirm password validation, error messages, Demo Auth Mode label, and
+/// a link back to Login.
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({
     super.key,
     required this.onRegistered,
     required this.onBackToLogin,
+    this.authProvider,
   });
 
   final VoidCallback onRegistered;
   final VoidCallback onBackToLogin;
+  final AuthProvider? authProvider;
 
   @override
   State<RegisterScreen> createState() => _RegisterScreenState();
@@ -55,11 +59,29 @@ class _RegisterScreenState extends State<RegisterScreen> {
     await prefs.setBool(_rememberMeKey, true);
     await prefs.setString(_rememberedEmailKey, _emailController.text.trim());
 
-    await Future<void>.delayed(const Duration(milliseconds: 350));
+    final provider = widget.authProvider;
+    bool ok = true;
+    String? errorMsg;
+    if (provider != null) {
+      ok = await provider.register(
+        fullName: _nameController.text.trim(),
+        email: _emailController.text.trim(),
+        password: _passwordController.text,
+      );
+      errorMsg = provider.errorMessage;
+    } else {
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+    }
 
     if (!mounted) return;
     setState(() => _isSubmitting = false);
-    widget.onRegistered();
+    if (ok) {
+      widget.onRegistered();
+    } else if (errorMsg != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(errorMsg)),
+      );
+    }
   }
 
   @override
@@ -307,6 +329,25 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 : AppColors.primaryBlue,
                           ),
                           child: const Text('Login'),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.verified_user_outlined,
+                          size: 16,
+                          color: colors.onSurfaceVariant,
+                        ),
+                        const SizedBox(width: AppSpacing.xs),
+                        Flexible(
+                          child: Text(
+                            'Demo Auth Mode • Passwords are never stored',
+                            style: textTheme.bodySmall,
+                            textAlign: TextAlign.center,
+                          ),
                         ),
                       ],
                     ),

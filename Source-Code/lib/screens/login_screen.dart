@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../providers/auth_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/remindme_theme.dart';
@@ -9,16 +10,18 @@ import '../utils/validators.dart';
 
 /// Professional Login screen for RemindMeThere featuring email/password
 /// validation, show-password toggle, Remember Me persistence, Forgot Password
-/// dialog, and offline guest access.
+/// dialog, clearly labelled Demo Auth Mode, and offline guest access.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({
     super.key,
     required this.onAuthenticated,
     this.onOpenRegister,
+    this.authProvider,
   });
 
   final VoidCallback onAuthenticated;
   final VoidCallback? onOpenRegister;
+  final AuthProvider? authProvider;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -80,11 +83,37 @@ class _LoginScreenState extends State<LoginScreen> {
 
     setState(() => _isSubmitting = true);
     await _persistRememberMe();
-    await Future<void>.delayed(const Duration(milliseconds: 350));
+
+    final provider = widget.authProvider;
+    bool ok = true;
+    String? errorMsg;
+    if (provider != null) {
+      ok = await provider.signIn(
+        email: _emailController.text.trim(),
+        password: _passwordController.text,
+      );
+      errorMsg = provider.errorMessage;
+    } else {
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+    }
 
     if (!mounted) return;
     setState(() => _isSubmitting = false);
-    widget.onAuthenticated();
+    if (ok) {
+      widget.onAuthenticated();
+    } else if (errorMsg != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(errorMsg)),
+      );
+    }
+  }
+
+  Future<void> _handleGuestLogin() async {
+    final provider = widget.authProvider;
+    if (provider != null) {
+      await provider.continueAsGuest();
+    }
+    if (mounted) widget.onAuthenticated();
   }
 
   Future<void> _showForgotPasswordDialog() async {
@@ -96,12 +125,12 @@ class _LoginScreenState extends State<LoginScreen> {
     );
 
     if (sentEmail != null && sentEmail.isNotEmpty && mounted) {
+      final msg = widget.authProvider != null
+          ? await widget.authProvider!.sendPasswordReset(sentEmail)
+          : 'Demo mode: no email sent. Reset instructions would go to $sentEmail.';
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Reset instructions prepared for $sentEmail (offline demo)',
-          ),
-        ),
+        SnackBar(content: Text(msg)),
       );
     }
   }
@@ -338,9 +367,8 @@ class _LoginScreenState extends State<LoginScreen> {
                             const SizedBox(height: AppSpacing.md),
 
                             OutlinedButton.icon(
-                              onPressed: _isSubmitting
-                                  ? null
-                                  : widget.onAuthenticated,
+                              onPressed:
+                                  _isSubmitting ? null : _handleGuestLogin,
                               icon: const Icon(Icons.arrow_forward_rounded),
                               label: const Text('Continue as guest'),
                             ),
@@ -386,7 +414,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         const SizedBox(width: AppSpacing.xs),
                         Flexible(
                           child: Text(
-                            'Offline mode ready • Local data stays on device',
+                            'Demo Auth Mode • Passwords are never stored',
                             style: textTheme.bodySmall,
                             textAlign: TextAlign.center,
                           ),

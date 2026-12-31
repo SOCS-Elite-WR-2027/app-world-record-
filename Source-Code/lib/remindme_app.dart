@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'models/reminder.dart';
+import 'providers/auth_provider.dart';
 import 'providers/reminder_provider.dart';
 import 'providers/theme_provider.dart';
 import 'screens/login_screen.dart';
@@ -20,11 +21,13 @@ import 'widgets/remindme_bottom_nav.dart';
 class RemindMeThereApp extends StatefulWidget {
   const RemindMeThereApp({
     super.key,
+    this.authProvider,
     this.reminderProvider,
     this.themeProvider,
     this.showSplash = true,
   });
 
+  final AuthProvider? authProvider;
   final ReminderProvider? reminderProvider;
   final ThemeProvider? themeProvider;
   final bool showSplash;
@@ -34,29 +37,47 @@ class RemindMeThereApp extends StatefulWidget {
 }
 
 class _RemindMeThereAppState extends State<RemindMeThereApp> {
+  late final AuthProvider _authProvider;
   late final ReminderProvider _reminderProvider;
   late final ThemeProvider _themeProvider;
 
   @override
   void initState() {
     super.initState();
+    _authProvider = widget.authProvider ?? AuthProvider();
     _reminderProvider = widget.reminderProvider ?? ReminderProvider();
     _themeProvider = widget.themeProvider ?? ThemeProvider();
+    _authProvider.restoreSession();
     _reminderProvider.loadAll();
     _themeProvider.load();
   }
 
   @override
   void dispose() {
+    if (widget.authProvider == null) _authProvider.dispose();
     if (widget.reminderProvider == null) _reminderProvider.dispose();
     if (widget.themeProvider == null) _themeProvider.dispose();
     super.dispose();
   }
 
-  Widget _buildShell() {
+  Widget _buildShell(BuildContext context) {
     return RemindMeShell(
+      authProvider: _authProvider,
       reminderProvider: _reminderProvider,
       themeProvider: _themeProvider,
+      onSignOut: () async {
+        await _authProvider.signOut();
+        if (!context.mounted) return;
+        Navigator.of(context).pushReplacement(
+          PageRouteBuilder<void>(
+            transitionDuration: const Duration(milliseconds: 420),
+            pageBuilder: (ctx, animation, secondaryAnimation) =>
+                _buildLogin(ctx),
+            transitionsBuilder: (ctx, animation, secondaryAnimation, child) =>
+                FadeTransition(opacity: animation, child: child),
+          ),
+        );
+      },
     );
   }
 
@@ -64,8 +85,8 @@ class _RemindMeThereAppState extends State<RemindMeThereApp> {
     Navigator.of(context).pushReplacement(
       PageRouteBuilder<void>(
         transitionDuration: const Duration(milliseconds: 520),
-        pageBuilder: (context, animation, secondaryAnimation) => _buildShell(),
-        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+        pageBuilder: (ctx, animation, secondaryAnimation) => _buildShell(ctx),
+        transitionsBuilder: (ctx, animation, secondaryAnimation, child) {
           final curved = CurvedAnimation(
             parent: animation,
             curve: Curves.easeOutCubic,
@@ -87,12 +108,14 @@ class _RemindMeThereAppState extends State<RemindMeThereApp> {
 
   Widget _buildLogin(BuildContext context) {
     return LoginScreen(
+      authProvider: _authProvider,
       onAuthenticated: () => _enterShell(context),
       onOpenRegister: () {
         Navigator.of(context).push(
           PageRouteBuilder<void>(
             transitionDuration: const Duration(milliseconds: 420),
             pageBuilder: (ctx, animation, secondaryAnimation) => RegisterScreen(
+              authProvider: _authProvider,
               onRegistered: () {
                 Navigator.of(ctx).popUntil((route) => route.isFirst);
                 _enterShell(ctx);
@@ -124,7 +147,8 @@ class _RemindMeThereAppState extends State<RemindMeThereApp> {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: Listenable.merge([_reminderProvider, _themeProvider]),
+      listenable:
+          Listenable.merge([_authProvider, _reminderProvider, _themeProvider]),
       builder: (context, _) {
         return MaterialApp(
           title: AppConstants.appName,
@@ -132,9 +156,11 @@ class _RemindMeThereAppState extends State<RemindMeThereApp> {
           theme: RemindMeTheme.light,
           darkTheme: RemindMeTheme.dark,
           themeMode: _themeProvider.themeMode,
-          home: widget.showSplash
-              ? SplashScreen(nextScreenBuilder: _buildLogin)
-              : _buildShell(),
+          home: Builder(
+            builder: (homeContext) => widget.showSplash
+                ? SplashScreen(nextScreenBuilder: _buildLogin)
+                : _buildShell(homeContext),
+          ),
         );
       },
     );
@@ -147,10 +173,14 @@ class RemindMeShell extends StatefulWidget {
     super.key,
     required this.reminderProvider,
     required this.themeProvider,
+    this.authProvider,
+    this.onSignOut,
   });
 
+  final AuthProvider? authProvider;
   final ReminderProvider reminderProvider;
   final ThemeProvider themeProvider;
+  final VoidCallback? onSignOut;
 
   @override
   State<RemindMeShell> createState() => _RemindMeShellState();
@@ -316,8 +346,10 @@ class _RemindMeShellState extends State<RemindMeShell> {
       default:
         return ProfileScreen(
           key: const ValueKey('tab_profile'),
+          authProvider: widget.authProvider,
           reminderProvider: widget.reminderProvider,
           themeProvider: widget.themeProvider,
+          onSignOut: widget.onSignOut,
         );
     }
   }
