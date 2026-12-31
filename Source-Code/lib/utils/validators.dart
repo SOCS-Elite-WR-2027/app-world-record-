@@ -1,8 +1,34 @@
 /// Reusable form validation helpers for RemindMeThere.
 abstract final class Validators {
+  static final RegExp _emailRegex = RegExp(
+    r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
+  );
+
   static String? requiredField(String? value, {String label = 'This field'}) {
     if (value == null || value.trim().isEmpty) {
       return '$label is required';
+    }
+    return null;
+  }
+
+  static String? email(String? value) {
+    final trimmed = value?.trim() ?? '';
+    if (trimmed.isEmpty) {
+      return 'Email is required';
+    }
+    if (!_emailRegex.hasMatch(trimmed)) {
+      return 'Enter a valid email address';
+    }
+    return null;
+  }
+
+  static String? password(String? value, {int minLength = 6}) {
+    final raw = value ?? '';
+    if (raw.isEmpty) {
+      return 'Password is required';
+    }
+    if (raw.length < minLength) {
+      return 'Password must be at least $minLength characters';
     }
     return null;
   }

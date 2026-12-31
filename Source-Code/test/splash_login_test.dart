@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:rainwater_calculator/remindme_app.dart';
@@ -8,7 +9,8 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  testWidgets('Splash screen renders brand logo, tagline, and transitions to Login',
+  testWidgets(
+      'Splash transitions to Login with validation, Remember me, and Forgot password',
       (tester) async {
     await tester.pumpWidget(const RemindMeThereApp());
 
@@ -21,11 +23,43 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Welcome to RemindMeThere'), findsOneWidget);
-    expect(find.text('Sign in'), findsOneWidget);
-    expect(find.text('Continue as guest'), findsOneWidget);
+    expect(find.text('Remember me'), findsOneWidget);
+    expect(find.text('Forgot password?'), findsOneWidget);
+    expect(find.text('Login'), findsOneWidget);
 
-    // Continue as guest navigates into the 5-tab RemindMeShell
-    await tester.tap(find.text('Continue as guest'));
+    // Empty submit shows inline validation errors
+    await tester.tap(find.text('Login'));
+    await tester.pumpAndSettle();
+    expect(find.text('Email is required'), findsOneWidget);
+    expect(find.text('Password is required'), findsOneWidget);
+
+    // Invalid email & short password show proper messages
+    await tester.enterText(find.byType(TextFormField).at(0), 'invalid-email');
+    await tester.enterText(find.byType(TextFormField).at(1), '123');
+    await tester.tap(find.text('Login'));
+    await tester.pumpAndSettle();
+    expect(find.text('Enter a valid email address'), findsOneWidget);
+    expect(
+      find.text('Password must be at least 6 characters'),
+      findsOneWidget,
+    );
+
+    // Forgot password dialog opens and closes cleanly
+    await tester.tap(find.text('Forgot password?'));
+    await tester.pumpAndSettle();
+    expect(find.text('Reset password'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+
+    // Valid credentials + Remember me navigates into the 5-tab RemindMeShell
+    await tester.enterText(
+      find.byType(TextFormField).at(0),
+      'user@remindmethere.app',
+    );
+    await tester.enterText(find.byType(TextFormField).at(1), 'secret123');
+    await tester.tap(find.text('Remember me'));
+    await tester.tap(find.text('Login'));
+    await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
 
     expect(find.text('Dashboard'), findsOneWidget);
