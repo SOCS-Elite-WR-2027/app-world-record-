@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [cade0e5] - 2026-12-31 12:18:10 IST
+
+- **Progression**: `035f720` --> `c83cde4` --> `cade0e5`
+- **Old Commit Hash**: `035f720`
+- **New Commit Hash**: `cade0e5`
+- **Timestamp (IST)**: `2026-12-31 12:18:10 IST`
+- **Commit Message**: `feat(reminders): implement full AddReminderScreen with form validation`
+
+### Progression Summary
+Replaced the stub `add_reminder_screen.dart` with a complete form featuring task title, description, date/time pickers, saved/custom location selection with radius presets, priority chips, and a gradient Save button.
+Added complete inline form validation for task title, description length, required date/time, and required location.
+Wired `AddReminderScreen` into `RemindMeShell` and added `add_reminder_screen_test.dart`; verified `flutter analyze` (0 issues) and tests pass.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__11-11-12.log` exists (3,471 bytes, last updated 2026-12-31 11:59:58 IST) and remains untracked.
+Because the add reminder screen and tests were generated from chat prompts, raw keylog contents were not parsed or committed.
+
+---
+
 ## [035f720] - 2026-12-31 12:14:20 IST
 
 - **Progression**: `7bff2f7` --> `003a6ff` --> `035f720`
