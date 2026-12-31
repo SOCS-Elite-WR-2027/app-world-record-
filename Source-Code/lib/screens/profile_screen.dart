@@ -8,6 +8,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/remindme_theme.dart';
 import '../widgets/section_header.dart';
+import 'settings_screen.dart';
 
 /// Beautiful user profile screen featuring profile image/avatar picker,
 /// name, email, live stats, account settings, notification preferences,
@@ -210,11 +211,47 @@ class _ProfileScreenState extends State<ProfileScreen> {
       child: ListView(
         padding: AppSpacing.screenPadding,
         children: [
-          Text('Profile', style: textTheme.headlineMedium),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            'Account, notifications, appearance, and local data',
-            style: textTheme.bodyMedium,
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Profile', style: textTheme.headlineMedium),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      'Account, notifications, appearance, and local data',
+                      style: textTheme.bodyMedium,
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                decoration: RemindMeTheme.cardDecoration(
+                  context,
+                  radius: AppSpacing.radiusMd,
+                ),
+                child: IconButton(
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      PageRouteBuilder<void>(
+                        transitionDuration: const Duration(milliseconds: 300),
+                        pageBuilder: (ctx, animation, secondaryAnimation) =>
+                            SettingsScreen(themeProvider: widget.themeProvider),
+                        transitionsBuilder:
+                            (ctx, animation, secondaryAnimation, child) =>
+                                FadeTransition(opacity: animation, child: child),
+                      ),
+                    );
+                  },
+                  icon: const Icon(
+                    Icons.settings_outlined,
+                    color: AppColors.primaryBlue,
+                  ),
+                  tooltip: 'Open settings',
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: AppSpacing.xl),
 
