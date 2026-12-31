@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [000c4d3] - 2026-12-31 12:54:00 IST
+
+- **Progression**: `ed56353` --> `f5f9fa7` --> `000c4d3`
+- **Old Commit Hash**: `ed56353`
+- **New Commit Hash**: `000c4d3`
+- **Timestamp (IST)**: `2026-12-31 12:54:00 IST`
+- **Commit Message**: `feat(geofence): add configurable validated radius and duplicate trigger cooldown`
+
+### Progression Summary
+Added `minRadiusMeters` (50) and `maxRadiusMeters` (5000) constants and `Validators.radiusMeters` whole-number bounds validation.
+Added a 10-minute per-(reminder, trigger) cooldown in `GeofenceService` to prevent duplicate GPS bounce triggers.
+Upgraded `AddReminderScreen` with a synced radius Slider, preset chips, validated custom meters input, and live selected location & radius summary pill; verified `flutter analyze` (0 issues) and all 26 tests passed.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__11-11-12.log` exists (3,471 bytes, last updated 2026-12-31 11:59:58 IST) and remains untracked.
+Because the radius controls, cooldown logic, and tests were generated from chat prompts, raw keylog contents were not parsed or committed.
+
+---
+
 ## [ed56353] - 2026-12-31 12:47:30 IST
 
 - **Progression**: `8684106` --> `84eb26a` --> `ed56353`
