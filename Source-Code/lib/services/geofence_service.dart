@@ -9,17 +9,19 @@ class GeofenceConfig {
   const GeofenceConfig({
     this.minDistanceFilterMeters = 50,
     this.balancedCheckInterval = const Duration(minutes: 2),
+    this.triggerCooldown = const Duration(minutes: 10),
     this.maxActiveGeofences = 20,
     this.requiresIncrementalBackgroundConsent = true,
   });
 
   final int minDistanceFilterMeters;
   final Duration balancedCheckInterval;
+  final Duration triggerCooldown;
   final int maxActiveGeofences;
   final bool requiresIncrementalBackgroundConsent;
 
   String get summaryLabel =>
-      '${minDistanceFilterMeters}m filter • ${balancedCheckInterval.inMinutes}m balanced check • max $maxActiveGeofences zones';
+      '${minDistanceFilterMeters}m filter • ${balancedCheckInterval.inMinutes}m check • ${triggerCooldown.inMinutes}m cooldown • max $maxActiveGeofences zones';
 }
 
 /// Emitted when a user crosses a reminder's geofence boundary.
@@ -63,6 +65,19 @@ class GeofenceService {
 
   // Tracks previous inside/outside status per reminder id to prevent spam.
   final Map<String, bool> _wasInsideByReminder = {};
+
+  // Tracks last fired timestamp per (reminderId, trigger) to stop GPS jitter duplicates.
+  final Map<String, DateTime> _lastTriggeredAt = {};
+
+  bool _canFire(String reminderId, GeofenceTrigger trigger, DateTime now) {
+    final key = '${reminderId}_${trigger.name}';
+    final last = _lastTriggeredAt[key];
+    if (last != null && now.difference(last) < config.triggerCooldown) {
+      return false;
+    }
+    _lastTriggeredAt[key] = now;
+    return true;
+  }
 
   /// Calculates great-circle distance in meters between two WGS84 coordinates.
   static double distanceMeters(
@@ -130,7 +145,8 @@ class GeofenceService {
       if (!previous && isInside) {
         final wantsArrival = reminder.geofenceTrigger == GeofenceTrigger.arrival ||
             reminder.geofenceTrigger == GeofenceTrigger.both;
-        if (wantsArrival) {
+        if (wantsArrival &&
+            _canFire(reminder.id, GeofenceTrigger.arrival, timestamp)) {
           events.add(
             GeofenceEvent(
               reminderId: reminder.id,
@@ -146,7 +162,8 @@ class GeofenceService {
         final wantsDeparture =
             reminder.geofenceTrigger == GeofenceTrigger.departure ||
                 reminder.geofenceTrigger == GeofenceTrigger.both;
-        if (wantsDeparture) {
+        if (wantsDeparture &&
+            _canFire(reminder.id, GeofenceTrigger.departure, timestamp)) {
           events.add(
             GeofenceEvent(
               reminderId: reminder.id,
@@ -164,8 +181,9 @@ class GeofenceService {
     return events;
   }
 
-  /// Clears tracked zone states (e.g. when the user signs out or resets data).
+  /// Clears tracked zone states and cooldowns (e.g. when resetting data).
   void resetStates() {
     _wasInsideByReminder.clear();
+    _lastTriggeredAt.clear();
   }
 }

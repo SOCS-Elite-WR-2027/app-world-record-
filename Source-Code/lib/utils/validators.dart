@@ -55,6 +55,25 @@ abstract final class Validators {
     return null;
   }
 
+  static String? radiusMeters(
+    String? value, {
+    int min = 50,
+    int max = 5000,
+  }) {
+    final trimmed = value?.trim() ?? '';
+    if (trimmed.isEmpty) {
+      return 'Radius is required';
+    }
+    final parsed = int.tryParse(trimmed);
+    if (parsed == null) {
+      return 'Enter a whole number in meters';
+    }
+    if (parsed < min || parsed > max) {
+      return 'Radius must be between ${min}m and ${max}m';
+    }
+    return null;
+  }
+
   static String? maxLength(
     String? value,
     int max, {

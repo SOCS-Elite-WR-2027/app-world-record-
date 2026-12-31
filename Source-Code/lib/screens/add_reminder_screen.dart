@@ -36,6 +36,7 @@ class _AddReminderScreenState extends State<AddReminderScreen> {
   final _titleController = TextEditingController();
   final _descriptionController = TextEditingController();
   final _customLocationController = TextEditingController();
+  late final TextEditingController _radiusController;
 
   DateTime? _selectedDate;
   TimeOfDay? _selectedTime;
@@ -70,6 +71,7 @@ class _AddReminderScreenState extends State<AddReminderScreen> {
       _selectedDate = widget.initialDate;
       _selectedTime = widget.initialTime;
     }
+    _radiusController = TextEditingController(text: '$_selectedRadius');
   }
 
   @override
@@ -77,7 +79,19 @@ class _AddReminderScreenState extends State<AddReminderScreen> {
     _titleController.dispose();
     _descriptionController.dispose();
     _customLocationController.dispose();
+    _radiusController.dispose();
     super.dispose();
+  }
+
+  void _setRadius(int value) {
+    final clamped = value.clamp(
+      AppConstants.minRadiusMeters,
+      AppConstants.maxRadiusMeters,
+    );
+    setState(() {
+      _selectedRadius = clamped;
+      _radiusController.text = '$clamped';
+    });
   }
 
   Future<void> _pickDate() async {
@@ -333,6 +347,8 @@ class _AddReminderScreenState extends State<AddReminderScreen> {
                                           place.name;
                                       _selectedRadius =
                                           place.defaultRadiusMeters;
+                                      _radiusController.text =
+                                          '${place.defaultRadiusMeters}';
                                     }
                                   });
                                 },
@@ -344,9 +360,11 @@ class _AddReminderScreenState extends State<AddReminderScreen> {
                         TextFormField(
                           controller: _customLocationController,
                           onChanged: (_) {
-                            if (_selectedPlaceId != null) {
-                              setState(() => _selectedPlaceId = null);
-                            }
+                            setState(() {
+                              if (_selectedPlaceId != null) {
+                                _selectedPlaceId = null;
+                              }
+                            });
                           },
                           decoration: const InputDecoration(
                             labelText: 'Location name',
@@ -362,18 +380,102 @@ class _AddReminderScreenState extends State<AddReminderScreen> {
                           },
                         ),
                         const SizedBox(height: AppSpacing.lg),
-                        Text('Trigger radius', style: textTheme.labelMedium),
-                        const SizedBox(height: AppSpacing.sm),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text('Trigger radius', style: textTheme.labelMedium),
+                            Text(
+                              '${_selectedRadius}m',
+                              style: textTheme.titleSmall?.copyWith(
+                                color: colors.primary,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        Slider(
+                          value: _selectedRadius
+                              .clamp(
+                                AppConstants.minRadiusMeters,
+                                AppConstants.maxRadiusMeters,
+                              )
+                              .toDouble(),
+                          min: AppConstants.minRadiusMeters.toDouble(),
+                          max: AppConstants.maxRadiusMeters.toDouble(),
+                          divisions: 99,
+                          label: '${_selectedRadius}m',
+                          onChanged: (val) => _setRadius(val.round()),
+                        ),
                         Wrap(
                           spacing: AppSpacing.sm,
                           children: AppConstants.radiusPresetsMeters.map((r) {
                             return ChoiceChip(
                               label: Text('${r}m'),
                               selected: _selectedRadius == r,
-                              onSelected: (_) =>
-                                  setState(() => _selectedRadius = r),
+                              onSelected: (_) => _setRadius(r),
                             );
                           }).toList(),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        TextFormField(
+                          controller: _radiusController,
+                          keyboardType: TextInputType.number,
+                          onChanged: (val) {
+                            final parsed = int.tryParse(val.trim());
+                            if (parsed != null &&
+                                parsed >= AppConstants.minRadiusMeters &&
+                                parsed <= AppConstants.maxRadiusMeters) {
+                              setState(() => _selectedRadius = parsed);
+                            }
+                          },
+                          decoration: const InputDecoration(
+                            labelText: 'Custom radius (meters)',
+                            hintText: '50 - 5000',
+                            prefixIcon: Icon(Icons.radar_outlined),
+                          ),
+                          validator: (value) => Validators.radiusMeters(
+                            value,
+                            min: AppConstants.minRadiusMeters,
+                            max: AppConstants.maxRadiusMeters,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        // Live summary of selected location and radius
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.md,
+                            vertical: AppSpacing.sm,
+                          ),
+                          decoration: BoxDecoration(
+                            color: colors.primaryContainer.withValues(
+                              alpha: 0.45,
+                            ),
+                            borderRadius: BorderRadius.circular(
+                              AppSpacing.radiusMd,
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.track_changes_rounded,
+                                size: 18,
+                                color: colors.primary,
+                              ),
+                              const SizedBox(width: AppSpacing.sm),
+                              Expanded(
+                                child: Text(
+                                  _customLocationController.text.trim().isEmpty
+                                      ? 'No location selected • ${_selectedRadius}m radius'
+                                      : '${_customLocationController.text.trim()} • ${_selectedRadius}m radius',
+                                  style: textTheme.bodySmall?.copyWith(
+                                    color: colors.onPrimaryContainer,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                         const SizedBox(height: AppSpacing.lg),
                         Text('Geofence trigger', style: textTheme.labelMedium),
