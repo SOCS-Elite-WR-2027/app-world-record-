@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [d7f9f85] - 2026-12-31 12:35:30 IST
+
+- **Progression**: `5075e50` --> `9486c64` --> `d7f9f85`
+- **Old Commit Hash**: `5075e50`
+- **New Commit Hash**: `d7f9f85`
+- **Timestamp (IST)**: `2026-12-31 12:35:30 IST`
+- **Commit Message**: `feat(location): add location service with address, coordinates, loading, and error states`
+
+### Progression Summary
+Added `CurrentLocation` model, swappable `LocationService` contract with permission-aware `LocalLocationService` (clearly labelled demo fallback coordinates), and `LocationProvider`.
+Created `CurrentLocationCard` displaying idle, loading, error + retry, and loaded address/coordinate/accuracy states.
+Wired `CurrentLocationCard` into `MapRemindersScreen` and `RemindMeThereApp`, added `location_service_test.dart`, and verified `flutter analyze` (0 issues) and `flutter test` (21/21 passed).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__11-11-12.log` exists (3,471 bytes, last updated 2026-12-31 11:59:58 IST) and remains untracked.
+Because the location service and UI were generated from chat prompts, raw keylog contents were not parsed or committed.
+
+---
+
 ## [5075e50] - 2026-12-31 12:29:50 IST
 
 - **Progression**: `b6edecb` --> `b80de11` --> `5075e50`
