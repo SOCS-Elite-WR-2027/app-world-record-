@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [ed56353] - 2026-12-31 12:47:30 IST
+
+- **Progression**: `8684106` --> `84eb26a` --> `ed56353`
+- **Old Commit Hash**: `8684106`
+- **New Commit Hash**: `ed56353`
+- **Timestamp (IST)**: `2026-12-31 12:47:30 IST`
+- **Commit Message**: `feat(geofence): add arrival/departure triggers with battery-conscious monitoring`
+
+### Progression Summary
+Added `GeofenceTrigger` (`none`, `arrival`, `departure`, `both`) to `Reminder` model and JSON serialization.
+Created `GeofenceService` with Haversine distance calculation, transition deduplication, battery-conscious `GeofenceConfig` (50m filter, 2m balanced check, max 20 zones), and Android 10+ `BackgroundLocationPolicy` guidance.
+Added trigger selector chips in `AddReminderScreen`, trigger badges on `ReminderCard`, `GeofenceMonitorCard` in `MapRemindersScreen`, documented `ACCESS_BACKGROUND_LOCATION` in `AndroidManifest.xml`, and verified `flutter analyze` (0 issues) and `flutter test` (24/24 passed).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__11-11-12.log` exists (3,471 bytes, last updated 2026-12-31 11:59:58 IST) and remains untracked.
+Because the geofence service, UI, and tests were generated from chat prompts, raw keylog contents were not parsed or committed.
+
+---
+
 ## [8684106] - 2026-12-31 12:40:15 IST
 
 - **Progression**: `d7f9f85` --> `4f2da74` --> `8684106`
