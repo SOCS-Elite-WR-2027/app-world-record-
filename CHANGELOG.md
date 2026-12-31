@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [7bff2f7] - 2026-12-31 12:07:30 IST
+
+- **Progression**: `2b2e5d6` --> `5e7f725` --> `7bff2f7`
+- **Old Commit Hash**: `2b2e5d6`
+- **New Commit Hash**: `7bff2f7`
+- **Timestamp (IST)**: `2026-12-31 12:07:30 IST`
+- **Commit Message**: `feat(auth): implement DemoAuthService and AuthProvider without storing passwords`
+
+### Progression Summary
+Verified Firebase is not configured (`pubspec.yaml`, `google-services.json`, and `firebase_options.dart` absent).
+Added `AuthUser`, swappable `AuthService` contract with clearly labelled `DemoAuthService` (stores only non-sensitive session metadata, never passwords), and `AuthProvider`.
+Wired `AuthProvider` into `LoginScreen`, `RegisterScreen`, `ProfileScreen` (with Demo Mode badge, user info, and Sign out), and `RemindMeThereApp`; added `auth_service_test.dart` and verified `flutter analyze` (0 issues) and `flutter test` (6/6 passed).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__11-11-12.log` exists (3,471 bytes, last updated 2026-12-31 11:59:58 IST) and remains untracked.
+Because the auth service and tests were generated from chat prompts, raw keylog contents were not parsed or committed.
+
+---
+
 ## [2b2e5d6] - 2026-12-31 12:04:20 IST
 
 - **Progression**: `e0fb286` --> `777990c` --> `2b2e5d6`
