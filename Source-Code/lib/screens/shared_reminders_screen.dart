@@ -270,8 +270,22 @@ class SharedRemindersScreen extends StatelessWidget {
               (item) => _SharedReminderCard(
                 item: item,
                 onShareInvite: () => _showInviteDialog(context, item),
-                onUpdateStatus: (next) => provider?.updateStatus(item.id, next),
-                onDelete: () => provider?.deleteShared(item.id),
+                onUpdateStatus: (next) {
+                  provider?.updateStatus(item.id, next);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        '"${item.title}" marked as ${next.name}',
+                      ),
+                    ),
+                  );
+                },
+                onDelete: () {
+                  provider?.deleteShared(item.id);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Removed "${item.title}"')),
+                  );
+                },
               ),
             ),
         ],

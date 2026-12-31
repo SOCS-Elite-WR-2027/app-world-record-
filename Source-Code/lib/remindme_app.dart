@@ -334,6 +334,7 @@ class _RemindMeShellState extends State<RemindMeShell> {
           locationPermissionProvider: widget.locationPermissionProvider,
           locationProvider: widget.locationProvider,
           notificationProvider: widget.notificationProvider,
+          onOpenReminderList: () => setState(() => _selectedIndex = 1),
         );
       case 3:
         return SharedRemindersScreen(

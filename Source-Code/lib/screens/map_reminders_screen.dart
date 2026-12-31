@@ -25,12 +25,14 @@ class MapRemindersScreen extends StatefulWidget {
     this.locationPermissionProvider,
     this.locationProvider,
     this.notificationProvider,
+    this.onOpenReminderList,
   });
 
   final ReminderProvider reminderProvider;
   final LocationPermissionProvider? locationPermissionProvider;
   final LocationProvider? locationProvider;
   final NotificationProvider? notificationProvider;
+  final VoidCallback? onOpenReminderList;
 
   @override
   State<MapRemindersScreen> createState() => _MapRemindersScreenState();
@@ -94,6 +96,9 @@ class _MapRemindersScreenState extends State<MapRemindersScreen> {
                 ),
               );
               Navigator.of(ctx).pop();
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('Saved place "$name"')),
+              );
             },
             child: const Text('Save place'),
           ),
@@ -188,7 +193,15 @@ class _MapRemindersScreenState extends State<MapRemindersScreen> {
           const SizedBox(height: AppSpacing.lg),
 
           if (widget.notificationProvider != null) ...[
-            NotificationAlertsCard(provider: widget.notificationProvider!),
+            NotificationAlertsCard(
+              provider: widget.notificationProvider!,
+              onTapNotification: (item) {
+                widget.onOpenReminderList?.call();
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('Opened reminder: ${item.body}')),
+                );
+              },
+            ),
             const SizedBox(height: AppSpacing.xl),
           ],
 
@@ -244,9 +257,13 @@ class _MapRemindersScreenState extends State<MapRemindersScreen> {
                       style: textTheme.bodySmall,
                     ),
                     trailing: IconButton(
-                      onPressed: () =>
-                          widget.reminderProvider.deletePlace(place.id),
-                      icon: const Icon(Icons.delete_outline),
+                      onPressed: () {
+                        widget.reminderProvider.deletePlace(place.id);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text('Removed "${place.name}"')),
+                        );
+                      },
+                      icon: const Icon(Icons.delete_outline_rounded),
                       tooltip: 'Delete place',
                     ),
                   ),

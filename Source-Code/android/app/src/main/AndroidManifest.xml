@@ -12,7 +12,7 @@
     -->
 
     <application
-        android:label="rainwater_calculator"
+        android:label="RemindMeThere"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

@@ -193,6 +193,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
     if (confirmed == true) {
       await widget.reminderProvider.clearAllData();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('All local data cleared')),
+        );
+      }
     }
   }
 

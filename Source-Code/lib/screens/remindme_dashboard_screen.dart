@@ -7,6 +7,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/remindme_theme.dart';
 import '../utils/date_formatter.dart';
+import '../widgets/app_feedback_widgets.dart';
 import '../widgets/empty_state_view.dart';
 import '../widgets/reminder_actions.dart';
 import '../widgets/reminder_card.dart';
@@ -137,40 +138,48 @@ class RemindMeDashboardScreen extends StatelessWidget {
                   header,
                   const SizedBox(height: AppSpacing.xl),
                   if (isWide)
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          flex: 5,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              heroCard,
-                              const SizedBox(height: AppSpacing.xl),
-                              statsGrid,
-                            ],
+                    AnimatedEntrance(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            flex: 5,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                heroCard,
+                                const SizedBox(height: AppSpacing.xl),
+                                statsGrid,
+                              ],
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: AppSpacing.xl),
-                        Expanded(
-                          flex: 6,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              quickActions,
-                              const SizedBox(height: AppSpacing.xl),
-                              upcomingSection,
-                            ],
+                          const SizedBox(width: AppSpacing.xl),
+                          Expanded(
+                            flex: 6,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                quickActions,
+                                const SizedBox(height: AppSpacing.xl),
+                                upcomingSection,
+                              ],
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     )
                   else ...[
-                    heroCard,
+                    AnimatedEntrance(child: heroCard),
                     const SizedBox(height: AppSpacing.xl),
-                    statsGrid,
+                    AnimatedEntrance(
+                      duration: const Duration(milliseconds: 420),
+                      child: statsGrid,
+                    ),
                     const SizedBox(height: AppSpacing.xl),
-                    quickActions,
+                    AnimatedEntrance(
+                      duration: const Duration(milliseconds: 480),
+                      child: quickActions,
+                    ),
                     const SizedBox(height: AppSpacing.xxl),
                     upcomingSection,
                   ],
