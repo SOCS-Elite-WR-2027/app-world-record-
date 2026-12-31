@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [c08c3c5] - 2026-12-31 12:57:05 IST
+
+- **Progression**: `000c4d3` --> `436dbf7` --> `c08c3c5`
+- **Old Commit Hash**: `000c4d3`
+- **New Commit Hash**: `c08c3c5`
+- **Timestamp (IST)**: `2026-12-31 12:57:05 IST`
+- **Commit Message**: `feat(notifications): add local arrival/departure notifications and tap handling`
+
+### Progression Summary
+Added `POST_NOTIFICATIONS` permission declaration to `android/app/src/main/AndroidManifest.xml` (Android 13+).
+Upgraded `NotificationService` with permission gating, `showGeofenceNotification` for arrival/departure alerts, notification history, and broadcast `onNotificationTap` stream.
+Created `NotificationProvider` and `NotificationAlertsCard` (with Material ink-splash wrapper), wired them into `MapRemindersScreen` and `RemindMeThereApp`, added `notification_service_test.dart`, and verified `flutter analyze` (0 issues) and all 28 tests passed.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__11-11-12.log` exists (3,471 bytes, last updated 2026-12-31 11:59:58 IST) and remains untracked.
+Because the notification service, provider, UI, and tests were generated from chat prompts, raw keylog contents were not parsed or committed.
+
+---
+
 ## [000c4d3] - 2026-12-31 12:54:00 IST
 
 - **Progression**: `ed56353` --> `f5f9fa7` --> `000c4d3`
