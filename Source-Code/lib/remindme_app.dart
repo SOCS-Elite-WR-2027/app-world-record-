@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'providers/auth_provider.dart';
 import 'providers/location_permission_provider.dart';
+import 'providers/location_provider.dart';
 import 'providers/reminder_provider.dart';
 import 'providers/theme_provider.dart';
 import 'screens/add_reminder_screen.dart';
@@ -40,6 +41,7 @@ class RemindMeThereApp extends StatefulWidget {
 class _RemindMeThereAppState extends State<RemindMeThereApp> {
   late final AuthProvider _authProvider;
   late final LocationPermissionProvider _locationPermissionProvider;
+  late final LocationProvider _locationProvider;
   late final ReminderProvider _reminderProvider;
   late final ThemeProvider _themeProvider;
 
@@ -48,6 +50,7 @@ class _RemindMeThereAppState extends State<RemindMeThereApp> {
     super.initState();
     _authProvider = widget.authProvider ?? AuthProvider();
     _locationPermissionProvider = LocationPermissionProvider();
+    _locationProvider = LocationProvider();
     _reminderProvider = widget.reminderProvider ?? ReminderProvider();
     _themeProvider = widget.themeProvider ?? ThemeProvider();
     _authProvider.restoreSession();
@@ -60,6 +63,7 @@ class _RemindMeThereAppState extends State<RemindMeThereApp> {
   void dispose() {
     if (widget.authProvider == null) _authProvider.dispose();
     _locationPermissionProvider.dispose();
+    _locationProvider.dispose();
     if (widget.reminderProvider == null) _reminderProvider.dispose();
     if (widget.themeProvider == null) _themeProvider.dispose();
     super.dispose();
@@ -69,6 +73,7 @@ class _RemindMeThereAppState extends State<RemindMeThereApp> {
     return RemindMeShell(
       authProvider: _authProvider,
       locationPermissionProvider: _locationPermissionProvider,
+      locationProvider: _locationProvider,
       reminderProvider: _reminderProvider,
       themeProvider: _themeProvider,
       onSignOut: () async {
@@ -185,6 +190,7 @@ class _RemindMeThereAppState extends State<RemindMeThereApp> {
       listenable: Listenable.merge([
         _authProvider,
         _locationPermissionProvider,
+        _locationProvider,
         _reminderProvider,
         _themeProvider,
       ]),
@@ -214,11 +220,13 @@ class RemindMeShell extends StatefulWidget {
     required this.themeProvider,
     this.authProvider,
     this.locationPermissionProvider,
+    this.locationProvider,
     this.onSignOut,
   });
 
   final AuthProvider? authProvider;
   final LocationPermissionProvider? locationPermissionProvider;
+  final LocationProvider? locationProvider;
   final ReminderProvider reminderProvider;
   final ThemeProvider themeProvider;
   final VoidCallback? onSignOut;
@@ -306,6 +314,7 @@ class _RemindMeShellState extends State<RemindMeShell> {
           key: const ValueKey('tab_map'),
           reminderProvider: widget.reminderProvider,
           locationPermissionProvider: widget.locationPermissionProvider,
+          locationProvider: widget.locationProvider,
         );
       case 3:
         return const SharedRemindersScreen(

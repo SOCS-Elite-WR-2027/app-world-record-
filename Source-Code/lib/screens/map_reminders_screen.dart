@@ -2,10 +2,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/saved_place.dart';
 import '../providers/location_permission_provider.dart';
+import '../providers/location_provider.dart';
 import '../providers/reminder_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/remindme_theme.dart';
+import '../widgets/current_location_card.dart';
 import '../widgets/empty_state_view.dart';
 import '../widgets/location_permission_card.dart';
 import '../widgets/section_header.dart';
@@ -16,10 +18,12 @@ class MapRemindersScreen extends StatelessWidget {
     super.key,
     required this.reminderProvider,
     this.locationPermissionProvider,
+    this.locationProvider,
   });
 
   final ReminderProvider reminderProvider;
   final LocationPermissionProvider? locationPermissionProvider;
+  final LocationProvider? locationProvider;
 
   void _showAddPlaceDialog(BuildContext context) {
     final nameController = TextEditingController();
@@ -110,6 +114,15 @@ class MapRemindersScreen extends StatelessWidget {
 
           if (locationPermissionProvider != null) ...[
             LocationPermissionCard(provider: locationPermissionProvider!),
+            const SizedBox(height: AppSpacing.lg),
+          ],
+
+          if (locationProvider != null &&
+              locationPermissionProvider != null) ...[
+            CurrentLocationCard(
+              locationProvider: locationProvider!,
+              permissionProvider: locationPermissionProvider!,
+            ),
             const SizedBox(height: AppSpacing.xl),
           ],
 
