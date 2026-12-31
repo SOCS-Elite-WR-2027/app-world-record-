@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'models/reminder.dart';
 import 'providers/auth_provider.dart';
 import 'providers/reminder_provider.dart';
 import 'providers/theme_provider.dart';
+import 'screens/add_reminder_screen.dart';
 import 'screens/forgot_password_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/map_reminders_screen.dart';
@@ -13,7 +13,6 @@ import 'screens/register_screen.dart';
 import 'screens/remindme_dashboard_screen.dart';
 import 'screens/shared_reminders_screen.dart';
 import 'screens/splash_screen.dart';
-import 'theme/app_spacing.dart';
 import 'theme/remindme_theme.dart';
 import 'utils/constants.dart';
 import 'widgets/remindme_bottom_nav.dart';
@@ -248,100 +247,25 @@ class _RemindMeShellState extends State<RemindMeShell> {
   ];
 
   void _openQuickAddSheet(BuildContext sheetContext) {
-    final titleController = TextEditingController();
-    final noteController = TextEditingController();
-    final placeController = TextEditingController();
-    ReminderPriority selectedPriority = ReminderPriority.medium;
-
-    showModalBottomSheet<void>(
-      context: sheetContext,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setSheetState) {
-          final bottomInset = MediaQuery.of(ctx).viewInsets.bottom;
-          return Padding(
-            padding: EdgeInsets.fromLTRB(
-              AppSpacing.xl,
-              AppSpacing.sm,
-              AppSpacing.xl,
-              AppSpacing.xl + bottomInset,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'New Reminder',
-                  style: Theme.of(ctx).textTheme.headlineSmall,
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                TextField(
-                  controller: titleController,
-                  textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(
-                    labelText: 'Title',
-                    hintText: 'e.g. Pick up groceries',
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                TextField(
-                  controller: noteController,
-                  textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(
-                    labelText: 'Note (optional)',
-                    hintText: 'Milk, fruit, coffee',
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                TextField(
-                  controller: placeController,
-                  decoration: const InputDecoration(
-                    labelText: 'Place label (optional)',
-                    hintText: 'e.g. Supermarket',
-                    prefixIcon: Icon(Icons.location_on_outlined),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  children: ReminderPriority.values.map((priority) {
-                    return ChoiceChip(
-                      label: Text(
-                        priority.name[0].toUpperCase() +
-                            priority.name.substring(1),
-                      ),
-                      selected: selectedPriority == priority,
-                      onSelected: (_) =>
-                          setSheetState(() => selectedPriority = priority),
-                    );
-                  }).toList(),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton.icon(
-                    onPressed: () {
-                      final title = titleController.text.trim();
-                      if (title.isEmpty) return;
-                      final placeText = placeController.text.trim();
-                      widget.reminderProvider.addReminder(
-                        Reminder(
-                          id: DateTime.now().microsecondsSinceEpoch.toString(),
-                          title: title,
-                          note: noteController.text.trim(),
-                          placeName: placeText.isEmpty ? null : placeText,
-                          priority: selectedPriority,
-                          createdAt: DateTime.now(),
-                        ),
-                      );
-                      Navigator.of(ctx).pop();
-                    },
-                    icon: const Icon(Icons.check_rounded),
-                    label: const Text('Save reminder'),
-                  ),
-                ),
-              ],
+    Navigator.of(sheetContext).push(
+      PageRouteBuilder<void>(
+        transitionDuration: const Duration(milliseconds: 340),
+        pageBuilder: (ctx, animation, secondaryAnimation) => AddReminderScreen(
+          reminderProvider: widget.reminderProvider,
+        ),
+        transitionsBuilder: (ctx, animation, secondaryAnimation, child) {
+          final curved = CurvedAnimation(
+            parent: animation,
+            curve: Curves.easeOutCubic,
+          );
+          return FadeTransition(
+            opacity: curved,
+            child: SlideTransition(
+              position: Tween<Offset>(
+                begin: const Offset(0, 0.05),
+                end: Offset.zero,
+              ).animate(curved),
+              child: child,
             ),
           );
         },
