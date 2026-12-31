@@ -4,6 +4,23 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [6cb3786] - 2026-12-31 13:45:25 IST
+
+- **Progression**: `11b6de1` --> `bdd5749` --> `6cb3786`
+- **Old Commit Hash**: `11b6de1`
+- **New Commit Hash**: `6cb3786`
+- **Timestamp (IST)**: `2026-12-31 13:45:25 IST`
+- **Commit Message**: `chore(logs): add session keylogger log files`
+
+### Progression Summary
+Added the three session log files in `setup/keylogger/Windows/logs/` (`2026-12-31__11-11-12.log`, `2026-12-31__12-00-00.log`, and `2026-12-31__13-00-01.log`) following explicit user confirmation.
+
+### Keylogger Report
+Committed the three Windows session log files totaling 12,892 bytes as requested.
+Raw keylog contents were not parsed or modified.
+
+---
+
 ## [11b6de1] - 2026-12-31 13:37:15 IST
 
 - **Progression**: `d52cea5` --> `0a029f9` --> `11b6de1`
