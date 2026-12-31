@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/saved_place.dart';
+import '../providers/location_permission_provider.dart';
 import '../providers/reminder_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/remindme_theme.dart';
 import '../widgets/empty_state_view.dart';
+import '../widgets/location_permission_card.dart';
 import '../widgets/section_header.dart';
 
 /// Map & saved places section for location-tagged reminders.
@@ -13,9 +15,11 @@ class MapRemindersScreen extends StatelessWidget {
   const MapRemindersScreen({
     super.key,
     required this.reminderProvider,
+    this.locationPermissionProvider,
   });
 
   final ReminderProvider reminderProvider;
+  final LocationPermissionProvider? locationPermissionProvider;
 
   void _showAddPlaceDialog(BuildContext context) {
     final nameController = TextEditingController();
@@ -103,6 +107,11 @@ class MapRemindersScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.xl),
+
+          if (locationPermissionProvider != null) ...[
+            LocationPermissionCard(provider: locationPermissionProvider!),
+            const SizedBox(height: AppSpacing.xl),
+          ],
 
           // Offline map preview canvas
           Container(
