@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [b6edecb] - 2026-12-31 12:24:45 IST
+
+- **Progression**: `9ec0b56` --> `3d84aae` --> `b6edecb`
+- **Old Commit Hash**: `9ec0b56`
+- **New Commit Hash**: `b6edecb`
+- **Timestamp (IST)**: `2026-12-31 12:24:45 IST`
+- **Commit Message**: `feat(reminders): add search and filters for status, priority, location, and date`
+
+### Progression Summary
+Upgraded `my_reminders_screen.dart` with a clearable live search bar matching title, note, and place name.
+Added combined filters for All, Pending, Completed, High Priority, Location (bottom sheet of saved/tagged locations), and Date (exact year-month-day match), plus one-tap Clear filters and active match count.
+Updated `reminder_crud_test.dart`, added `reminder_filtering_test.dart`, and verified `flutter analyze` (0 issues) and `flutter test` (16/16 passed).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__11-11-12.log` exists (3,471 bytes, last updated 2026-12-31 11:59:58 IST) and remains untracked.
+Because the search and filter updates were generated from chat prompts, raw keylog contents were not parsed or committed.
+
+---
+
 ## [9ec0b56] - 2026-12-31 12:22:10 IST
 
 - **Progression**: `46638ee` --> `b5611ec` --> `9ec0b56`
