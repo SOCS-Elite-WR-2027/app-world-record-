@@ -4,6 +4,7 @@ import 'models/reminder.dart';
 import 'providers/auth_provider.dart';
 import 'providers/reminder_provider.dart';
 import 'providers/theme_provider.dart';
+import 'screens/forgot_password_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/map_reminders_screen.dart';
 import 'screens/my_reminders_screen.dart';
@@ -110,6 +111,35 @@ class _RemindMeThereAppState extends State<RemindMeThereApp> {
     return LoginScreen(
       authProvider: _authProvider,
       onAuthenticated: () => _enterShell(context),
+      onOpenForgotPassword: (initialEmail) {
+        Navigator.of(context).push(
+          PageRouteBuilder<void>(
+            transitionDuration: const Duration(milliseconds: 420),
+            pageBuilder: (ctx, animation, secondaryAnimation) =>
+                ForgotPasswordScreen(
+              authProvider: _authProvider,
+              initialEmail: initialEmail,
+              onBackToLogin: () => Navigator.of(ctx).pop(),
+            ),
+            transitionsBuilder: (ctx, animation, secondaryAnimation, child) {
+              final curved = CurvedAnimation(
+                parent: animation,
+                curve: Curves.easeOutCubic,
+              );
+              return FadeTransition(
+                opacity: curved,
+                child: SlideTransition(
+                  position: Tween<Offset>(
+                    begin: const Offset(0.06, 0),
+                    end: Offset.zero,
+                  ).animate(curved),
+                  child: child,
+                ),
+              );
+            },
+          ),
+        );
+      },
       onOpenRegister: () {
         Navigator.of(context).push(
           PageRouteBuilder<void>(
@@ -324,6 +354,7 @@ class _RemindMeShellState extends State<RemindMeShell> {
       case 0:
         return RemindMeDashboardScreen(
           key: const ValueKey('tab_dashboard'),
+          authProvider: widget.authProvider,
           reminderProvider: widget.reminderProvider,
           onNavigateTab: (index) => setState(() => _selectedIndex = index),
           onQuickAdd: () => _openQuickAddSheet(scaffoldContext),

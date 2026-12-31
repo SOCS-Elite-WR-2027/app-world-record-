@@ -16,11 +16,13 @@ class LoginScreen extends StatefulWidget {
     super.key,
     required this.onAuthenticated,
     this.onOpenRegister,
+    this.onOpenForgotPassword,
     this.authProvider,
   });
 
   final VoidCallback onAuthenticated;
   final VoidCallback? onOpenRegister;
+  final ValueChanged<String>? onOpenForgotPassword;
   final AuthProvider? authProvider;
 
   @override
@@ -117,6 +119,12 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _showForgotPasswordDialog() async {
+    final onOpen = widget.onOpenForgotPassword;
+    if (onOpen != null) {
+      onOpen(_emailController.text.trim());
+      return;
+    }
+
     final sentEmail = await showDialog<String>(
       context: context,
       builder: (_) => _ForgotPasswordDialog(

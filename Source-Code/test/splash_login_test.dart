@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:rainwater_calculator/remindme_app.dart';
+import 'package:rainwater_calculator/widgets/remindme_bottom_nav.dart';
 
 void main() {
   setUp(() {
@@ -44,11 +45,11 @@ void main() {
       findsOneWidget,
     );
 
-    // Forgot password dialog opens and closes cleanly
+    // Forgot password navigates to dedicated ForgotPasswordScreen
     await tester.tap(find.text('Forgot password?'));
     await tester.pumpAndSettle();
-    expect(find.text('Reset password'), findsOneWidget);
-    await tester.tap(find.text('Cancel'));
+    expect(find.text('Send reset link'), findsOneWidget);
+    await tester.tap(find.text('Back to login'));
     await tester.pumpAndSettle();
 
     // Valid credentials + Remember me navigates into the 5-tab RemindMeShell
@@ -62,10 +63,11 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
 
-    expect(find.text('Dashboard'), findsOneWidget);
-    expect(find.text('Reminders'), findsOneWidget);
-    expect(find.text('Map'), findsOneWidget);
-    expect(find.text('Shared'), findsOneWidget);
-    expect(find.text('Profile'), findsOneWidget);
+    final nav = find.byType(RemindMeBottomNav);
+    expect(find.descendant(of: nav, matching: find.text('Dashboard')), findsOneWidget);
+    expect(find.descendant(of: nav, matching: find.text('Reminders')), findsOneWidget);
+    expect(find.descendant(of: nav, matching: find.text('Map')), findsOneWidget);
+    expect(find.descendant(of: nav, matching: find.text('Shared')), findsOneWidget);
+    expect(find.descendant(of: nav, matching: find.text('Profile')), findsOneWidget);
   });
 }
