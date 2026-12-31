@@ -150,13 +150,16 @@ class ReminderCard extends StatelessWidget {
                         ),
                         const SizedBox(height: AppSpacing.md),
 
-                        // Status & Priority badges
+                        // Status, Priority, and Geofence Trigger badges
                         Wrap(
                           spacing: AppSpacing.sm,
                           runSpacing: AppSpacing.xs,
                           children: [
                             _StatusBadge(isCompleted: isDone),
                             PriorityChip(priority: reminder.priority),
+                            if (reminder.geofenceTrigger !=
+                                GeofenceTrigger.none)
+                              _TriggerBadge(trigger: reminder.geofenceTrigger),
                           ],
                         ),
 
@@ -235,6 +238,44 @@ class _StatusBadge extends StatelessWidget {
             isCompleted ? 'Completed' : 'Pending',
             style: TextStyle(
               color: color,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TriggerBadge extends StatelessWidget {
+  const _TriggerBadge({required this.trigger});
+
+  final GeofenceTrigger trigger;
+
+  @override
+  Widget build(BuildContext context) {
+    final (label, icon) = switch (trigger) {
+      GeofenceTrigger.arrival => ('On arrival', Icons.login_rounded),
+      GeofenceTrigger.departure => ('On departure', Icons.logout_rounded),
+      GeofenceTrigger.both => ('Arrive & leave', Icons.swap_horiz_rounded),
+      GeofenceTrigger.none => ('', Icons.location_off_outlined),
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: AppColors.secondaryPurple.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 13, color: AppColors.secondaryPurple),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: const TextStyle(
+              color: AppColors.secondaryPurple,
               fontSize: 12,
               fontWeight: FontWeight.w600,
             ),

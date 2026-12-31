@@ -4,6 +4,9 @@ enum ReminderPriority { low, medium, high }
 /// Repeat schedule options for a reminder.
 enum RepeatRule { none, daily, weekly, monthly }
 
+/// Geofence transition trigger options for location-based reminders.
+enum GeofenceTrigger { none, arrival, departure, both }
+
 /// Core domain model representing a single reminder.
 class Reminder {
   const Reminder({
@@ -13,6 +16,7 @@ class Reminder {
     this.placeId,
     this.placeName,
     this.radiusMeters = 200,
+    this.geofenceTrigger = GeofenceTrigger.none,
     this.scheduledAt,
     this.priority = ReminderPriority.medium,
     this.repeatRule = RepeatRule.none,
@@ -28,6 +32,7 @@ class Reminder {
   final String? placeId;
   final String? placeName;
   final int radiusMeters;
+  final GeofenceTrigger geofenceTrigger;
   final DateTime? scheduledAt;
   final ReminderPriority priority;
   final RepeatRule repeatRule;
@@ -43,6 +48,7 @@ class Reminder {
     String? placeId,
     String? placeName,
     int? radiusMeters,
+    GeofenceTrigger? geofenceTrigger,
     DateTime? scheduledAt,
     ReminderPriority? priority,
     RepeatRule? repeatRule,
@@ -58,6 +64,7 @@ class Reminder {
       placeId: placeId ?? this.placeId,
       placeName: placeName ?? this.placeName,
       radiusMeters: radiusMeters ?? this.radiusMeters,
+      geofenceTrigger: geofenceTrigger ?? this.geofenceTrigger,
       scheduledAt: scheduledAt ?? this.scheduledAt,
       priority: priority ?? this.priority,
       repeatRule: repeatRule ?? this.repeatRule,
@@ -75,6 +82,7 @@ class Reminder {
         'placeId': placeId,
         'placeName': placeName,
         'radiusMeters': radiusMeters,
+        'geofenceTrigger': geofenceTrigger.name,
         'scheduledAt': scheduledAt?.toIso8601String(),
         'priority': priority.name,
         'repeatRule': repeatRule.name,
@@ -92,6 +100,10 @@ class Reminder {
       placeId: json['placeId'] as String?,
       placeName: json['placeName'] as String?,
       radiusMeters: (json['radiusMeters'] as int?) ?? 200,
+      geofenceTrigger: GeofenceTrigger.values.firstWhere(
+        (e) => e.name == json['geofenceTrigger'],
+        orElse: () => GeofenceTrigger.none,
+      ),
       scheduledAt: json['scheduledAt'] != null
           ? DateTime.tryParse(json['scheduledAt'] as String)
           : null,

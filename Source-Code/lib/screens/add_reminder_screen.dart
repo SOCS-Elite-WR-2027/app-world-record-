@@ -41,6 +41,7 @@ class _AddReminderScreenState extends State<AddReminderScreen> {
   TimeOfDay? _selectedTime;
   String? _selectedPlaceId;
   int _selectedRadius = AppConstants.defaultRadiusMeters;
+  GeofenceTrigger _selectedTrigger = GeofenceTrigger.none;
   ReminderPriority _selectedPriority = ReminderPriority.medium;
 
   bool _dateError = false;
@@ -59,6 +60,7 @@ class _AddReminderScreenState extends State<AddReminderScreen> {
       _customLocationController.text = existing.placeName ?? '';
       _selectedPlaceId = existing.placeId;
       _selectedRadius = existing.radiusMeters;
+      _selectedTrigger = existing.geofenceTrigger;
       _selectedPriority = existing.priority;
       if (existing.scheduledAt != null) {
         _selectedDate = existing.scheduledAt;
@@ -152,6 +154,7 @@ class _AddReminderScreenState extends State<AddReminderScreen> {
       placeId: _selectedPlaceId,
       placeName: placeName.isEmpty ? null : placeName,
       radiusMeters: _selectedRadius,
+      geofenceTrigger: _selectedTrigger,
       scheduledAt: scheduledAt,
       priority: _selectedPriority,
       repeatRule: existing?.repeatRule ?? RepeatRule.none,
@@ -369,6 +372,27 @@ class _AddReminderScreenState extends State<AddReminderScreen> {
                               selected: _selectedRadius == r,
                               onSelected: (_) =>
                                   setState(() => _selectedRadius = r),
+                            );
+                          }).toList(),
+                        ),
+                        const SizedBox(height: AppSpacing.lg),
+                        Text('Geofence trigger', style: textTheme.labelMedium),
+                        const SizedBox(height: AppSpacing.sm),
+                        Wrap(
+                          spacing: AppSpacing.sm,
+                          runSpacing: AppSpacing.sm,
+                          children: GeofenceTrigger.values.map((trigger) {
+                            final label = switch (trigger) {
+                              GeofenceTrigger.none => 'None',
+                              GeofenceTrigger.arrival => 'On Arrival',
+                              GeofenceTrigger.departure => 'On Departure',
+                              GeofenceTrigger.both => 'Arrival & Departure',
+                            };
+                            return ChoiceChip(
+                              label: Text(label),
+                              selected: _selectedTrigger == trigger,
+                              onSelected: (_) =>
+                                  setState(() => _selectedTrigger = trigger),
                             );
                           }).toList(),
                         ),

@@ -9,6 +9,7 @@ import '../theme/remindme_theme.dart';
 import '../utils/constants.dart';
 import '../widgets/current_location_card.dart';
 import '../widgets/empty_state_view.dart';
+import '../widgets/geofence_monitor_card.dart';
 import '../widgets/location_permission_card.dart';
 import '../widgets/reminder_map_picker.dart';
 import '../widgets/section_header.dart';
@@ -176,8 +177,11 @@ class _MapRemindersScreenState extends State<MapRemindersScreen> {
               locationProvider: widget.locationProvider!,
               permissionProvider: widget.locationPermissionProvider!,
             ),
-            const SizedBox(height: AppSpacing.xl),
+            const SizedBox(height: AppSpacing.lg),
           ],
+
+          GeofenceMonitorCard(reminders: widget.reminderProvider.reminders),
+          const SizedBox(height: AppSpacing.xl),
 
           SectionHeader(title: 'Saved Places (${places.length})'),
           const SizedBox(height: AppSpacing.sm),
