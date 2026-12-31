@@ -11,7 +11,7 @@ class ReminderProvider extends ChangeNotifier {
     ReminderStorageService? storage,
     NotificationService? notifications,
   })  : _storage = storage ?? const ReminderStorageService(),
-        _notifications = notifications ?? const NotificationService();
+        _notifications = notifications ?? NotificationService();
 
   final ReminderStorageService _storage;
   final NotificationService _notifications;

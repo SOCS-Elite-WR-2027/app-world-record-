@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/saved_place.dart';
 import '../providers/location_permission_provider.dart';
 import '../providers/location_provider.dart';
+import '../providers/notification_provider.dart';
 import '../providers/reminder_provider.dart';
 import '../theme/app_spacing.dart';
 import '../theme/remindme_theme.dart';
@@ -11,6 +12,7 @@ import '../widgets/current_location_card.dart';
 import '../widgets/empty_state_view.dart';
 import '../widgets/geofence_monitor_card.dart';
 import '../widgets/location_permission_card.dart';
+import '../widgets/notification_alerts_card.dart';
 import '../widgets/reminder_map_picker.dart';
 import '../widgets/section_header.dart';
 
@@ -22,11 +24,13 @@ class MapRemindersScreen extends StatefulWidget {
     required this.reminderProvider,
     this.locationPermissionProvider,
     this.locationProvider,
+    this.notificationProvider,
   });
 
   final ReminderProvider reminderProvider;
   final LocationPermissionProvider? locationPermissionProvider;
   final LocationProvider? locationProvider;
+  final NotificationProvider? notificationProvider;
 
   @override
   State<MapRemindersScreen> createState() => _MapRemindersScreenState();
@@ -181,7 +185,12 @@ class _MapRemindersScreenState extends State<MapRemindersScreen> {
           ],
 
           GeofenceMonitorCard(reminders: widget.reminderProvider.reminders),
-          const SizedBox(height: AppSpacing.xl),
+          const SizedBox(height: AppSpacing.lg),
+
+          if (widget.notificationProvider != null) ...[
+            NotificationAlertsCard(provider: widget.notificationProvider!),
+            const SizedBox(height: AppSpacing.xl),
+          ],
 
           SectionHeader(title: 'Saved Places (${places.length})'),
           const SizedBox(height: AppSpacing.sm),
